@@ -43,6 +43,10 @@ public class DrakesRankupPlugin extends JavaPlugin {
     @Getter
     private KineticPushListener kineticPushListener;
     @Getter
+    private com.drakescraft.rankup.jobs.JobsBoostService jobsBoostService;
+    @Getter
+    private com.drakescraft.rankup.skills.SkillBoostService skillBoostService;
+    @Getter
     private DragonBallListener dragonBallListener;
     @Getter
     private OnePieceListener onePieceListener;
@@ -105,6 +109,10 @@ public class DrakesRankupPlugin extends JavaPlugin {
         onePieceListener = new OnePieceListener(this);
         specialAbilitiesListener = new SpecialAbilitiesListener(this);
         seriousPunchHandler = new SeriousPunchHandler(this);
+        jobsBoostService = new com.drakescraft.rankup.jobs.JobsBoostService(this);
+        jobsBoostService.register();
+        skillBoostService = new com.drakescraft.rankup.skills.SkillBoostService(this);
+        skillBoostService.register();
         Bukkit.getPluginManager().registerEvents(seriousPunchHandler, this);
 
 

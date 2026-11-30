@@ -154,3 +154,20 @@ herobrine:
 arcana-bridge:
   enabled: true
   xp-per-tier: 600   # XP plana por rango ganado (tier 19 = 11400 = CATALIZADOR)
+
+# Jobs Reborn money bonus by rank, rebirths and VIP++ (money booster). Tier 100 = +50% with these values.
+jobs-boost:
+  enabled: true
+  money-per-tier: 0.005      # +0.5% per tier
+  money-per-rebirth: 0.01    # +1% per rebirth
+  include-vip: true          # multiply by DrakesVipApi.getJobsMoneyMultiplier
+  boost-points: false        # also boost Jobs points (false = money only)
+  cap: 3.0                   # total multiplier cap
+
+# AuraSkills skill XP bonus by rank and rebirths (permission auraskills.multiplier.<N>).
+# Stacks with the VIP++ skill booster. Tier 100 = +30% with these values.
+skills-boost:
+  enabled: true
+  percent-per-tier: 0.3        # +0.3% XP per tier
+  percent-per-rebirth: 0.5     # +0.5% per rebirth
+  cap-percent: 60              # cap for the Rankup bonus
