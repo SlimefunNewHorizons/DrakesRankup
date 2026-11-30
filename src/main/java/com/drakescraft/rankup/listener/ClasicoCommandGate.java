@@ -13,7 +13,7 @@ import java.util.Set;
 /** En mundos donde el rankup esta deshabilitado (Clasico) bloquea los comandos de comodidad que el rango otorga. */
 public class ClasicoCommandGate implements Listener {
     public static final String MENSAJE_BLOQUEADO =
-            "§c[DrakesCraft] Ese comando no esta disponible en Clasico: aqui se juega vanilla.";
+            "§c[DrakesCraft] This command is unavailable in Classic Survival: it is played vanilla.";
 
     private static final Set<String> BLOQUEADOS = Set.of(
             "hat", "ehat", "head", "ehead",
