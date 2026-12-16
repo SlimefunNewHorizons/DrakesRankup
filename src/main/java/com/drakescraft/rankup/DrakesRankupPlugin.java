@@ -14,6 +14,7 @@ import com.drakescraft.rankup.gui.RankupGuiListener;
 import com.drakescraft.rankup.gui.TransformationGuiListener;
 import com.drakescraft.rankup.listener.RankDecayListener;
 import com.drakescraft.rankup.manager.RankManager;
+import com.drakescraft.rankup.protection.ModeScope;
 import com.drakescraft.rankup.manager.StaffManager;
 import com.drakescraft.rankup.manager.KitManager;
 import com.drakescraft.rankup.ability.CustomKitItemListener;
@@ -183,7 +184,7 @@ public class DrakesRankupPlugin extends JavaPlugin {
     }
 
     public boolean isWorldAllowed(World world) {
-        if (world == null) return true;
+        if (world == null) return false;
         if (!getConfig().getBoolean("settings.world-filter.enabled", true)) {
             return true;
         }
@@ -197,7 +198,8 @@ public class DrakesRankupPlugin extends JavaPlugin {
             }
             return false;
         } else {
-            // Default: BLACKLIST
+            if (!ModeScope.isAllowed(worldName)) return false;
+        // Default: BLACKLIST
             List<String> disabledWorlds = getConfig().getStringList("settings.world-filter.disabled-worlds");
             for (String w : disabledWorlds) {
                 if (w.equalsIgnoreCase(worldName)) return false;

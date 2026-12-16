@@ -947,6 +947,12 @@ public class RankManager {
 
                 // Asignar peso ordenado 1 a 100
                 group.data().add(net.luckperms.api.node.types.WeightNode.builder(weight).build());
+            if (weight > 1) {
+                Rank prevRank = getRankByTier(weight - 1);
+                if (prevRank != null) {
+                    group.data().add(InheritanceNode.builder(groupPrefix + prevRank.getId().toLowerCase()).build());
+                }
+            }
 
                 // Prefijo ordenado para TAB y Chat
                 String prefixStr = rank.getDisplayName() + " &8▸ &r";
