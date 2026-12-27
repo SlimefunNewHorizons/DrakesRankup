@@ -164,95 +164,38 @@ public class DragonBallListener implements Listener {
         PlayerSettings settings = plugin.getRankManager().getPlayerSettings(uuid);
         if (!settings.isAbilitiesEnabled()) return;
 
-        int tier = rank != null ? rank.getTier() : 0;
-        AbilityType ability = rank != null ? rank.getAbilityType() : null;
-        String equipped = settings.getActiveTransformation();
-
-        // Check if player has access to any transformation
-        boolean hasGod = (tier >= 35 || ability == AbilityType.SSJ_GOD);
-        boolean hasBlue = (tier >= 36 || ability == AbilityType.SSJ_BLUE);
-        boolean hasMUI = (staffUI || tier >= 46 || ability == AbilityType.MASTERED_ULTRA_INSTINCT || ability == AbilityType.ULTRA_INSTINCT);
-        boolean hasEgo = (tier >= 47 || ability == AbilityType.ULTRA_EGO || ability == AbilityType.HAKAI_AURA);
-        boolean hasGohan = (tier >= 45 || ability == AbilityType.GOHAN_BEAST);
-        boolean hasBroly = (tier >= 34 || ability == AbilityType.BROLY_LSSJ);
-        boolean isKami = (tier >= 50);
-        boolean hasKaioken = (tier >= 92 || ability == AbilityType.KAIOKEN);
-
-        if (!hasGod && !hasBlue && !hasMUI && !hasEgo && !hasGohan && !hasBroly && !isKami && !hasKaioken && (equipped == null || equipped.isEmpty())) {
-            return;
-        }
-
-        // Determine transformation type based on equipped setting or highest unlocked
-        String transName;
+        // Sneaking only charges a technique the player equipped in /transform. There is no default:
+        // staff used to get MUI on every sneak even after unequipping it.
+        String transName = equippedTechnique(settings.getActiveTransformation());
+        if (transName == null) return;
         long cdSeconds;
         Particle kiParticle;
-
-        if (equipped != null && !equipped.equalsIgnoreCase("NINGUNA")) {
-            transName = equipped.toUpperCase();
-            if (transName.equals("GOHAN_BEAST")) {
-                cdSeconds = 40;
-                kiParticle = Particle.CRIMSON_SPORE;
-            } else if (transName.equals("BROLY_LSSJ")) {
-                cdSeconds = 45;
-                kiParticle = Particle.HAPPY_VILLAGER;
-            } else if (transName.equals("MUI")) {
-                cdSeconds = 40;
-                kiParticle = Particle.END_ROD;
-            } else if (transName.equals("ULTRA_EGO")) {
-                cdSeconds = 50;
-                kiParticle = Particle.WITCH;
-            } else if (transName.equals("SSJ_BLUE")) {
-                cdSeconds = 45;
-                kiParticle = Particle.SOUL_FIRE_FLAME;
-            } else if (transName.equals("KAIOKEN")) {
-                cdSeconds = 35;
-                kiParticle = Particle.DUST;
-            } else if (transName.equals("SSJ_GOD")) {
-                cdSeconds = 35;
-                kiParticle = Particle.FLAME;
-            } else if (transName.equals("SSJ_2")) {
-                cdSeconds = 35;
-                kiParticle = Particle.ELECTRIC_SPARK;
-            } else {
-                return; // Handled by other listeners (e.g. OnePiece)
-            }
+        if (transName.equals("GOHAN_BEAST")) {
+            cdSeconds = 40;
+            kiParticle = Particle.CRIMSON_SPORE;
+        } else if (transName.equals("BROLY_LSSJ")) {
+            cdSeconds = 45;
+            kiParticle = Particle.HAPPY_VILLAGER;
+        } else if (transName.equals("MUI")) {
+            cdSeconds = 40;
+            kiParticle = Particle.END_ROD;
+        } else if (transName.equals("ULTRA_EGO")) {
+            cdSeconds = 50;
+            kiParticle = Particle.WITCH;
+        } else if (transName.equals("SSJ_BLUE")) {
+            cdSeconds = 45;
+            kiParticle = Particle.SOUL_FIRE_FLAME;
+        } else if (transName.equals("KAIOKEN")) {
+            cdSeconds = 35;
+            kiParticle = Particle.DUST;
+        } else if (transName.equals("SSJ_GOD")) {
+            cdSeconds = 35;
+            kiParticle = Particle.FLAME;
+        } else if (transName.equals("SSJ_2")) {
+            cdSeconds = 35;
+            kiParticle = Particle.ELECTRIC_SPARK;
         } else {
-            // Default based on rank
-            if (hasMUI) {
-                transName = "MUI";
-                cdSeconds = 40;
-                kiParticle = Particle.END_ROD;
-            } else if (hasEgo) {
-                transName = "ULTRA_EGO";
-                cdSeconds = 50;
-                kiParticle = Particle.WITCH;
-            } else if (hasGohan) {
-                transName = "GOHAN_BEAST";
-                cdSeconds = 40;
-                kiParticle = Particle.CRIMSON_SPORE;
-            } else if (hasBlue) {
-                transName = "SSJ_BLUE";
-                cdSeconds = 45;
-                kiParticle = Particle.SOUL_FIRE_FLAME;
-            } else if (hasGod) {
-                transName = "SSJ_GOD";
-                cdSeconds = 35;
-                kiParticle = Particle.FLAME;
-            } else if (hasKaioken) {
-                transName = "KAIOKEN";
-                cdSeconds = 35;
-                kiParticle = Particle.DUST;
-            } else if (tier == 33 || (rank != null && rank.getAbilityType() == AbilityType.SSJ_2)) {
-                transName = "SSJ_2";
-                cdSeconds = 35;
-                kiParticle = Particle.ELECTRIC_SPARK;
-            } else if (hasBroly) {
-                transName = "BROLY_LSSJ";
-                cdSeconds = 45;
-                kiParticle = Particle.HAPPY_VILLAGER;
-            } else {
-                return;
-            }
+            return; // Handled by other listeners (e.g. OnePiece)
         }
 
         if (staffUI && transName.equals("MUI")) cdSeconds = 600; // staff: 10 min, es un momento de impacto y no un spam
@@ -1149,7 +1092,13 @@ public class DragonBallListener implements Listener {
         } catch (Exception ignored) {}
     }
 
-    /** Staff: owner, admin, jefe-dev, dev, mod, builder (o admin de rankup / modo angel). Tienen Ultra Instinto por defecto. */
+    /** The technique the player chose, or null when nothing is equipped. */
+    static String equippedTechnique(String saved) {
+        if (saved == null || saved.isBlank() || saved.equalsIgnoreCase("NINGUNA")) return null;
+        return saved.trim().toUpperCase(java.util.Locale.ROOT);
+    }
+
+    /** Staff: owner, admin, jefe-dev, dev, mod, builder (o admin de rankup / modo angel). Pueden equipar Ultra Instinto sin el rango. */
     public static boolean isStaffUI(Player p) {
         return p.hasPermission("drakesrankup.admin") || p.hasPermission("group.owner") || p.hasPermission("group.admin")
                 || p.hasPermission("group.jefe-dev") || p.hasPermission("group.dev") || p.hasPermission("group.mod")

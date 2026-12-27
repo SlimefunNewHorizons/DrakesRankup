@@ -36,6 +36,28 @@ class DrakesRankupTest {
     }
 
     @Test
+    void staffSneakOnlyChargesAnEquippedTechnique() throws Exception {
+        PlayerMock staff = server.addPlayer();
+        staff.setOp(true);
+        staff.setOnGround(true);
+        PlayerSettings settings = plugin.getRankManager().getPlayerSettings(staff.getUniqueId());
+
+        for (String none : new String[]{null, "NINGUNA"}) {
+            settings.setActiveTransformation(none);
+            assertFalse(chargesOnSneak(staff), "Nothing equipped must not charge anything");
+        }
+        settings.setActiveTransformation("MUI");
+        assertTrue(chargesOnSneak(staff), "An equipped technique must still charge");
+    }
+
+    private boolean chargesOnSneak(PlayerMock player) throws Exception {
+        var field = plugin.getDragonBallListener().getClass().getDeclaredField("chargingTasks");
+        field.setAccessible(true);
+        plugin.getDragonBallListener().onSneak(new org.bukkit.event.player.PlayerToggleSneakEvent(player, true));
+        return ((java.util.Map<?, ?>) field.get(plugin.getDragonBallListener())).containsKey(player.getUniqueId());
+    }
+
+    @Test
     void testPluginLoadsAndEnables() {
         assertNotNull(plugin);
         assertTrue(plugin.isEnabled());
