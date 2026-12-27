@@ -49,35 +49,15 @@ public class TransformationCommand implements TabExecutor {
                 return true;
             }
 
-            if (sub.equals("on") || sub.equals("activar") || sub.equals("enable")) {
-                int tier = plugin.getRankManager().getPlayerTier(player.getUniqueId());
-                if (tier < 31 && !player.hasPermission("drakesrankup.staff") && !plugin.getStaffManager().isAngel(player.getUniqueId())) {
-                    player.sendMessage("§c[Ki] Necesitas alcanzar el Tier 31 (Saiyajin) para usar el Vuelo de Ki.");
+            if (sub.equals("on") || sub.equals("toggle")) {
+                if (!player.hasPermission("drakesrankup.staff") && !plugin.getStaffManager().isAngel(player.getUniqueId())) {
+                    player.sendMessage("§cRanks do not grant flight.");
                     return true;
                 }
-                s.setKiFlightEnabled(true);
-                plugin.getRankManager().savePlayerData();
-                player.sendMessage("§b[Ki] §aHas activado el vuelo de Ki supersónico (W + Doble Salto).");
-                return true;
-            }
-
-            if (sub.equals("toggle")) {
-                boolean newState = !s.isKiFlightEnabled();
-                if (newState) {
-                    int tier = plugin.getRankManager().getPlayerTier(player.getUniqueId());
-                    if (tier < 31 && !player.hasPermission("drakesrankup.staff") && !plugin.getStaffManager().isAngel(player.getUniqueId())) {
-                        player.sendMessage("§c[Ki] Necesitas alcanzar el Tier 31 (Saiyajin) para usar el Vuelo de Ki.");
-                        return true;
-                    }
-                }
+                boolean newState = sub.equals("on") || !s.isKiFlightEnabled();
                 s.setKiFlightEnabled(newState);
                 plugin.getRankManager().savePlayerData();
-                player.setFlySpeed(0.10f);
-                if (!newState && !plugin.hasExternalFlight(player) && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
-                    player.setFlying(false);
-                    player.setAllowFlight(false);
-                }
-                player.sendMessage("§b[Ki] §7Vuelo de Ki supersónico: " + (newState ? "§aActivado" : "§cDesactivado (Velocidad normal restaurada)"));
+                player.sendMessage("§b[Ki] §7Staff flight: " + (newState ? "§aenabled" : "§cdisabled"));
                 return true;
             }
         }

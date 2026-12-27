@@ -49,7 +49,7 @@ public class RankAbilityListener implements Listener {
             // Pasivas defensivas por daño ambiental
             if (event.getCause() == EntityDamageEvent.DamageCause.FALL) {
                 if (ability == AbilityType.FEATHER_STEP || rank.getTier() >= 5) {
-                    event.setDamage(event.getDamage() * 0.5);
+                    event.setDamage(event.getDamage() * 0.75);
                 }
             }
 
@@ -63,7 +63,7 @@ public class RankAbilityListener implements Listener {
             }
 
             if (rank.getTier() >= 15) {
-                event.setDamage(event.getDamage() * 0.90);
+                event.setDamage(event.getDamage() * 0.95);
             }
 
             if (ability == AbilityType.KYOKA_SUIGETSU || rank.getTier() >= 48) {
@@ -93,13 +93,7 @@ public class RankAbilityListener implements Listener {
                 }
             }
 
-            if (rank.getTier() >= 25) {
-                if (player.getWorld().isDayTime() && !player.getWorld().hasStorm()) {
-                    event.setDamage(event.getDamage() * 0.85);
-                }
-            }
-
-            if (ability == AbilityType.WATER_GRACE || rank.getTier() >= 10) {
+            if (ability == AbilityType.WATER_GRACE || rank.getTier() >= 21) {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.DOLPHINS_GRACE, 120, 0, false, false, false));
             }
         }
@@ -132,9 +126,9 @@ public class RankAbilityListener implements Listener {
             AbilityType ability = rank.getAbilityType();
             Location hitLoc = event.getEntity().getLocation();
 
-            if (ability == AbilityType.BLACK_FLASH || rank.getTier() >= 20) {
-                if (random.nextDouble() < 0.15) {
-                    event.setDamage(event.getDamage() * 1.5);
+            if (ability == AbilityType.BLACK_FLASH || rank.getTier() >= 18) {
+                if (random.nextDouble() < 0.08) {
+                    event.setDamage(event.getDamage() * 1.25);
                     try {
                         Location loc = hitLoc.clone().add(0, 1.0, 0);
                         player.getWorld().spawnParticle(Particle.SQUID_INK, loc, 20, 0.3, 0.3, 0.3, 0.08);
@@ -145,7 +139,7 @@ public class RankAbilityListener implements Listener {
             }
 
             if (ability == AbilityType.CURSED_FLAME || rank.getTier() >= 43) {
-                event.getEntity().setFireTicks(80);
+                event.getEntity().setFireTicks(40);
                 try {
                     event.getEntity().getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, hitLoc.clone().add(0, 1.0, 0), 15, 0.2, 0.4, 0.2, 0.05);
                 } catch (Exception ignored) {}
@@ -238,7 +232,7 @@ public class RankAbilityListener implements Listener {
 
             AbilityType ability = rank.getAbilityType();
 
-            if (ability == AbilityType.HAKI_CONQUEROR || rank.getTier() >= 30) {
+            if ((ability == AbilityType.HAKI_CONQUEROR || rank.getTier() >= 25) && random.nextDouble() < 0.10) {
                 Location loc = player.getLocation();
                 for (Entity nearby : player.getNearbyEntities(6.0, 3.0, 6.0)) {
                     if (!nearby.isValid() || !nearby.getLocation().isChunkLoaded()) continue;

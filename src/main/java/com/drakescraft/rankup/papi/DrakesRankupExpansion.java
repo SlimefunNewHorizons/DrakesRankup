@@ -70,7 +70,7 @@ public class DrakesRankupExpansion extends PlaceholderExpansion {
             case "next_cost":
                 return nextRank != null ? DF.format(nextRank.getCost()) : "0";
             case "progress":
-                return String.valueOf((currentTier * 100) / 100);
+                return String.valueOf((currentTier * 100) / Math.max(1, plugin.getRankManager().getMaxTier()));
             case "rebirth":
                 return String.valueOf(plugin.getRankManager().getRebirthCount(player.getUniqueId()));
             case "rebirth_badge": {

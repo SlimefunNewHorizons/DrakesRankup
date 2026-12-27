@@ -23,26 +23,22 @@ public class RankupMenu implements InventoryHolder {
     @Getter
     private final Player player;
     @Getter
-    private final int page; // 0 to 4 (Divisions I to V)
+    private final int page; // 0-based division
     public static final DecimalFormat MONEY_FORMAT = new DecimalFormat("#,###,###,###.##");
 
     private static final String[] DIVISION_NAMES = {
-            "División I: Ciencia & Nen",
-            "División II: Shinobi & Hechicería",
-            "División III: Ruta Pirata & Segadores",
-            "División IV: Guerreros Z & Monarca",
-            "División V: Trascendencia Suprema",
-            "División VI: Maldiciones Supremas",
-            "División VII: Shinigami Reiatsu",
-            "División VIII: Monarcas & Demonios",
-            "División IX: Leyendas Cósmicas",
-            "División X: Dioses Multiversales"
+            "Division I: Science & Nen",
+            "Division II: Shinobi & Sorcery",
+            "Division III: Pirates & Reapers"
     };
+    private static final int[] TAB_SLOTS = {1, 2, 3};
+    /** Two centred rows of five, one per rank of the division. */
+    private static final int[] RANK_SLOTS = {20, 21, 22, 23, 24, 29, 30, 31, 32, 33};
 
     public RankupMenu(DrakesRankupPlugin plugin, Player player, int page) {
         this.plugin = plugin;
         this.player = player;
-        this.page = Math.max(0, Math.min(9, page));
+        this.page = Math.max(0, Math.min(DIVISION_NAMES.length - 1, page));
     }
 
     @Override
@@ -59,26 +55,12 @@ public class RankupMenu implements InventoryHolder {
             inv.setItem(i, glass);
         }
 
-        // Division Tabs for current 5-division cluster (0-4 or 5-9)
-        int clusterStart = (page / 5) * 5;
-        int[] tabSlots = {0, 1, 2, 6, 7};
-        for (int i = 0; i < 5; i++) {
-            int d = clusterStart + i;
-            if (d >= 10) break;
-            boolean current = (d == page);
-            Material tabMat = current ? Material.GOLD_BLOCK : Material.IRON_BARS;
-            String prefix = current ? "&6&l▶ " : "&7";
-            inv.setItem(tabSlots[i], createItem(tabMat, prefix + DIVISION_NAMES[d],
-                    "&7Niveles: &f" + ((d * 10) + 1) + " al " + ((d * 10) + 10),
-                    current ? "&aPestaña activa" : "&eClic para ver esta división"
-            ));
-        }
-
-        // Fast cluster switch buttons (Slots 3 and 5)
-        if (page < 5) {
-            inv.setItem(5, createItem(Material.COMPASS, "&e&lDivisiones VI - X ▶", "&7Clic para explorar las divisiones del Tier 51 al 100"));
-        } else {
-            inv.setItem(3, createItem(Material.COMPASS, "&e&l◀ Divisiones I - V", "&7Clic para volver a las divisiones del Tier 1 al 50"));
+        for (int d = 0; d < DIVISION_NAMES.length; d++) {
+            boolean current = d == page;
+            inv.setItem(TAB_SLOTS[d], createItem(current ? Material.GOLD_BLOCK : Material.IRON_BARS,
+                    (current ? "&6&l▶ " : "&7") + DIVISION_NAMES[d],
+                    "&7Tiers &f" + (d * 10 + 1) + " &7to &f" + (d * 10 + 10),
+                    current ? "&aYou are here" : "&eClick to view this division"));
         }
 
         // Player Info (Slot 4)
@@ -89,201 +71,122 @@ public class RankupMenu implements InventoryHolder {
         double balance = monedero + bolsa; // fondos de ascenso: bolsa + monedero
         PlayerSettings settings = plugin.getRankManager().getPlayerSettings(player.getUniqueId());
 
+        int maxTier = plugin.getRankManager().getMaxTier();
         inv.setItem(4, createItem(Material.PLAYER_HEAD, "&e&l" + player.getName(),
-                "&7Rango actual: " + (currentRank != null ? currentRank.getDisplayName() : "&7Ninguno"),
-                "&7Nivel / Tier: &6" + currentTier + "/100",
-                "&7Rebirth: &e" + settings.getRebirthCount() + "/50 &7(+" + (settings.getRebirthCount() * 3) + "% daño)", 
-                "&7Monedero: &a$" + MONEY_FORMAT.format(monedero),
-                "&7Bolsa de ascenso: &6$" + MONEY_FORMAT.format(bolsa) + " &8(/rankup bolsa)",
-                "&7Habilidad: " + (currentRank != null && currentRank.getAbilityType() != null ? "&b" + currentRank.getAbilityType().getName() : "&7Ninguna"),
-                "&7Empuje Cinético: " + (currentRank != null && currentRank.isHasKineticPush() ? "&aDesbloqueado" : "&cBloqueado"),
-                "",
-                "&8Ajustes personales:",
-                "&7Empujes: " + (settings.isKineticPushEnabled() ? "&aACTIVO" : "&cDESACTIVADO"),
-                "&7Partículas: " + (settings.isParticlesEnabled() ? "&aACTIVO" : "&cDESACTIVADO"),
-                "&7Habilidades: " + (settings.isAbilitiesEnabled() ? "&aACTIVO" : "&cDESACTIVADO")
-        ));
+                "&7Rank: " + (currentRank != null ? currentRank.getDisplayName() : "&7None"),
+                "&7Tier: &6" + currentTier + "/" + maxTier,
+                "&7Wallet: &a$" + MONEY_FORMAT.format(monedero),
+                "&7Rank savings: &6$" + MONEY_FORMAT.format(bolsa) + " &8(/rankup bolsa)"));
 
-        // Settings Toggle Button (Slot 8)
-        inv.setItem(8, createItem(Material.REPEATER, "&b&lAjustes Rápidos",
-                "&7Clic para alternar tus efectos:",
-                "&8▪ &7Empujes: " + (settings.isKineticPushEnabled() ? "&aActivado" : "&cDesactivado"),
-                "&8▪ &7Partículas: " + (settings.isParticlesEnabled() ? "&aActivado" : "&cDesactivado"),
+        inv.setItem(8, createItem(Material.REPEATER, "&b&lKinetic Push",
+                "&7Double-jump dash: " + (settings.isKineticPushEnabled() ? "&aON" : "&cOFF"),
+                "&8Unlocks at Tier 11",
                 "",
-                "&eClic para alternar Empuje Cinético"
-        ));
+                "&eClick to toggle"));
 
         // Center 10 Ranks for Current Division
-        int[] slots = {19, 20, 21, 22, 23, 28, 29, 30, 31, 32};
         int startTier = (page * 10) + 1;
-        int endTier = Math.min(startTier + 9, 100);
+        int endTier = Math.min(startTier + 9, maxTier);
 
         int slotIdx = 0;
+        int periodDays = plugin.getConfig().getInt("settings.maintenance.period-days", 30);
         for (int t = startTier; t <= endTier; t++) {
             Rank r = plugin.getRankManager().getRankByTier(t);
             if (r == null) continue;
-            int targetSlot = slots[slotIdx++];
+            int targetSlot = RANK_SLOTS[slotIdx++];
 
             String statusTitle;
             List<String> lore = new ArrayList<>();
             lore.add("&8" + r.getDivision());
-            lore.add("&7Costo: &6$" + MONEY_FORMAT.format(r.getCost()));
-            lore.add("&7Tipo: " + (r.isPermanent() ? "&aPermanente (Ancla)" : "&eTemporal (14 días)"));
+            lore.add("&7Cost: &6$" + MONEY_FORMAT.format(r.getCost()));
+            if (r.getPlaytimeHours() > 0) lore.add("&7Playtime: &f" + r.getPlaytimeHours() + " h");
+            if (r.getMobKills() > 0) lore.add("&7Mob kills: &f" + r.getMobKills());
+            lore.add("&7Type: " + (r.isPermanent() ? "&aPermanent" : "&eRenewed every " + periodDays + " days"));
             lore.add("");
-            lore.add("&e&nVentajas y Beneficios:&r");
+            lore.add("&e&nPerks:&r");
             for (String perk : r.getPerks()) {
                 lore.add(" &8▪ &f" + ChatColor.translateAlternateColorCodes('&', perk));
-            }
-            if (r.getAbilityType() != null && !r.getAbilityType().name().equals("NONE")) {
-                lore.add(" &8▪ &bHabilidad: " + r.getAbilityType().getName());
-            }
-            if (r.isHasKineticPush()) {
-                lore.add(" &8▪ &aEmpuje Cinético: Potencia x" + r.getPushMultiplier() + " (CD: " + r.getPushCooldownSeconds() + "s)");
             }
             lore.add("");
 
             if (currentTier >= t) {
-                statusTitle = "&a✔ " + r.getDisplayName() + " &8(&aDesbloqueado&8)";
-                lore.add("&aYa dominas este rango.");
-                inv.setItem(targetSlot, createItem(Material.LIME_DYE, statusTitle, lore));
+                statusTitle = "&a✔ " + r.getDisplayName() + " &8(&aUnlocked&8)";
+                    inv.setItem(targetSlot, createItem(Material.LIME_DYE, statusTitle, lore));
             } else if (t == currentTier + 1) {
-                statusTitle = "&e⚡ " + r.getDisplayName() + " &8(&e¡Disponible!&8)";
-                boolean canAfford = balance >= r.getCost();
-                if (canAfford) {
-                    lore.add("&a▶ ¡Tienes suficiente dinero! Haz clic para ascender.");
-                } else {
-                    lore.add("&c✖ Te faltan &e$" + MONEY_FORMAT.format(r.getCost() - balance) + " &cpara ascender.");
-                }
+                statusTitle = "&e⚡ " + r.getDisplayName() + " &8(&eNext&8)";
+                lore.add(nextStatus(r, balance));
                 inv.setItem(targetSlot, createItem(r.getIcon(), statusTitle, lore));
             } else {
-                statusTitle = "&c🔒 " + r.getDisplayName() + " &8(&cBloqueado&8)";
-                lore.add("&cDebes desbloquear los rangos anteriores primero.");
+                statusTitle = "&c🔒 " + r.getDisplayName() + " &8(&cLocked&8)";
+                lore.add("&cUnlock the previous ranks first.");
                 inv.setItem(targetSlot, createItem(Material.RED_STAINED_GLASS_PANE, statusTitle, lore));
             }
         }
 
         // Bottom Controls
-        // Slot 45: Núcleo de Estabilidad de Rango (Mantención)
-        if (currentRank == null || currentTier == 0) {
-            inv.setItem(45, createItem(Material.RESPAWN_ANCHOR, "&8🏺 Núcleo de Estabilidad",
-                    "&7No posees ningún rango activo.",
-                    "&7Asciende al Tier 1 para iniciar tu camino."));
+        // Slot 45: rank maintenance
+        if (currentRank == null) {
+            inv.setItem(45, createItem(Material.RESPAWN_ANCHOR, "&8Rank Stability", "&7Reach Tier 1 to start."));
         } else if (currentRank.isPermanent()) {
-            inv.setItem(45, createItem(Material.BEACON, "&a&l🏺 Rango Permanente",
-                    "&7Tu rango: " + currentRank.getDisplayName(),
-                    "&8" + currentRank.getDivision(),
-                    "",
-                    "&a✔ ¡RANGO ETERNO (ANCLA)!",
-                    "&7Este rango actúa como un ancla sagrada.",
-                    "&7No requiere tributo ni sufre desgaste."));
+            inv.setItem(45, createItem(Material.BEACON, "&a&lRank Stability", "&aYour rank is permanent."));
         } else {
             long remainingMs = plugin.getRankManager().getRemainingMaintenanceMs(player.getUniqueId());
             long days = remainingMs / 86400000L;
-            long hours = (remainingMs % 86400000L) / 3600000L;
-            double mCost = currentRank.getMaintenanceCost();
-            boolean affordM = balance >= mCost;
-
-            Material mIcon;
-            String statusColor;
-            String statusText;
-            if (days >= 3) {
-                mIcon = Material.RESPAWN_ANCHOR;
-                statusColor = "&a";
-                statusText = "ÓPTIMO";
-            } else if (days >= 1) {
-                mIcon = Material.CRYING_OBSIDIAN;
-                statusColor = "&e";
-                statusText = "INESTABLE";
-            } else {
-                mIcon = Material.REDSTONE_BLOCK;
-                statusColor = "&c";
-                statusText = "CRÍTICO";
-            }
-
-            int filledBars = (int) Math.max(0, Math.min(10, (days * 10) / 14));
-            StringBuilder bar = new StringBuilder("&8[");
-            for (int b = 0; b < 10; b++) {
-                if (b < filledBars) {
-                    bar.append(statusColor).append("▮");
-                } else {
-                    bar.append("&8▯");
-                }
-            }
-            bar.append("&8]");
-
-            inv.setItem(45, createItem(mIcon, "&6&l🏺 Núcleo de Estabilidad de Rango",
-                    "&7Rango: " + currentRank.getDisplayName() + " &8(Temporal)",
-                    "&7Estabilidad: " + statusColor + statusText + " " + bar.toString(),
-                    "&7Tiempo restante: " + statusColor + days + "d " + hours + "h",
+            String color = days >= 3 ? "&a" : days >= 1 ? "&e" : "&c";
+            inv.setItem(45, createItem(days >= 1 ? Material.RESPAWN_ANCHOR : Material.REDSTONE_BLOCK, "&6&lRank Stability",
+                    "&7Time left: " + color + days + "d " + (remainingMs % 86400000L) / 3600000L + "h",
+                    "&7Renewal: &6$" + MONEY_FORMAT.format(currentRank.getMaintenanceCost()) + " &7(+" + periodDays + " days)",
+                    "&7If it runs out you go back to Tier " + plugin.getRankManager().getLastCheckpointTier(currentTier) + ".",
                     "",
-                    "&7Costo de mantención: &6$" + MONEY_FORMAT.format(mCost) + " &7(+14 días)",
-                    "",
-                    affordM ? "&a▶ Clic para alimentar el Núcleo y renovar" : "&c✖ Fondos insuficientes para renovar"));
+                    "&eClick to renew"));
         }
 
         // Help & Info Button (Slot 46)
-        inv.setItem(46, createItem(Material.BOOK, "&e&lInformación de Rankup",
-                "&7100 Rangos Anime Shonen",
-                "&7Economía 100% in-game (Dragmas)",
-                "&7Totalmente compatible con VIP Dioses",
+        inv.setItem(46, createItem(Material.BOOK, "&e&lHow it works",
+                "&7" + maxTier + " ranks in " + DIVISION_NAMES.length + " divisions, bought with Dragmas.",
+                "&7Later ranks also ask for playtime and mob kills.",
+                "&7Tiers 1-10, 20 and 30 are permanent.",
                 "",
-                "&fComandos útiles: &6/rankup&f, &6/rankup max, &6/rankup mantener"
-        ));
+                "&6/rankup&f, &6/rankup max&f, &6/rankup maintain"));
 
         // Transformation Menu Button (Slot 47)
-        inv.setItem(47, createItem(Material.DRAGON_BREATH, "&d&l⚡ Menú de Transformaciones",
-                "&7Accede al selector de transformaciones anime,",
-                "&7habilidades, vuelo de Ki y técnicas especiales.",
+        inv.setItem(47, createItem(Material.DRAGON_BREATH, "&d&lTechniques",
+                "&7Equip the techniques your rank unlocked.",
                 "",
-                "&eClic para abrir /transform"
-        ));
+                "&eClick to open /transform"));
 
         if (page > 0) {
-            inv.setItem(48, createItem(Material.ARROW, "&a◀ División Anterior", "&7Ir a " + DIVISION_NAMES[page - 1]));
+            inv.setItem(48, createItem(Material.ARROW, "&a◀ Previous division", "&7Go to " + DIVISION_NAMES[page - 1]));
         }
 
         Rank next = plugin.getRankManager().getNextRank(player.getUniqueId());
         if (next != null) {
-            boolean afford = balance >= next.getCost();
-            inv.setItem(49, createItem(Material.NETHER_STAR, "&6&lASCENDER AL SIGUIENTE RANGO",
-                    "&7Siguiente: " + next.getDisplayName(),
-                    "&7Precio: &6$" + MONEY_FORMAT.format(next.getCost()),
+            inv.setItem(49, createItem(Material.NETHER_STAR, "&6&lRANK UP",
+                    "&7Next: " + next.getDisplayName(),
+                    "&7Cost: &6$" + MONEY_FORMAT.format(next.getCost()),
                     "",
-                    afford ? "&a✔ Haz clic para pagar y subir ahora" : "&c✖ No tienes fondos suficientes"
-            ));
+                    nextStatus(next, balance)));
         } else {
-            inv.setItem(49, createItem(Material.BEACON, "&6&l¡RANGO MAXIMO ALCANZADO!", "&aHas completado los 100 rangos anime de DrakesCraft. Usa /rebirth para renacer."));
+            inv.setItem(49, createItem(Material.BEACON, "&6&lMAX RANK REACHED", "&aYou completed the " + maxTier + " ranks."));
         }
 
-        if (page < 9) {
-            inv.setItem(50, createItem(Material.ARROW, "&aDivisión Siguiente ▶", "&7Ir a " + DIVISION_NAMES[page + 1]));
+        if (page < DIVISION_NAMES.length - 1) {
+            inv.setItem(50, createItem(Material.ARROW, "&aNext division ▶", "&7Go to " + DIVISION_NAMES[page + 1]));
         }
 
         // Rankup Kit Button (Slot 51)
-        int div = currentTier > 0 ? Math.min(10, ((currentTier - 1) / 10) + 1) : 0;
-        boolean canClaimKit = div > 0 && plugin.getKitManager() != null && plugin.getKitManager().canClaim(player.getUniqueId(), div);
-        long remMs = (div > 0 && plugin.getKitManager() != null) ? plugin.getKitManager().getRemainingCooldownMs(player.getUniqueId(), div) : 0;
-        long h = remMs / (1000 * 60 * 60);
-        long m = (remMs % (1000 * 60 * 60)) / (1000 * 60);
-
-        inv.setItem(51, createItem(Material.CHEST_MINECART, "&6&l🎁 Reclamar Kit de Rankup",
-                "&7Obtén el kit diario de tu división actual con",
-                "&7armaduras, armas con encantamientos custom y",
-                "&7Semillas del Ermitaño curativas.",
+        int kit = plugin.getKitManager() != null ? plugin.getKitManager().nextClaimable(player.getUniqueId(), currentTier) : 0;
+        inv.setItem(51, createItem(Material.CHEST_MINECART, "&6&lDivision Kit",
+                "&7One starter kit per division, once.",
                 "",
-                div == 0 ? "&c✖ Requiere tener al menos Rango Tier 1" :
-                        (canClaimKit ? "&a✔ ¡DISPONIBLE! Haz clic para reclamar" : "&c⏳ Disponible en &e" + h + "h " + m + "m"),
-                "",
-                "&eClic para ejecutar /rankup kit"
-        ));
+                kit > 0 ? "&a✔ Division " + kit + " kit ready. Click to claim" : "&c✖ Nothing to claim right now"));
 
         // Max Rankup Button (Slot 52)
-        inv.setItem(52, createItem(Material.EMERALD, "&a&lSUBIR AL MAXIMO POSIBLE",
-                "&7Calcula tu saldo bancario y asciende",
-                "&7todos los niveles continuos posibles.",
+        inv.setItem(52, createItem(Material.EMERALD, "&a&lRANK UP TO THE MAX",
+                "&7Buys every rank you can afford",
+                "&7and qualify for.",
                 "",
-                "&eClic para ejecutar /rankup max"
-        ));
+                "&eClick to run /rankup max"));
 
         player.openInventory(inv);
     }
@@ -291,27 +194,11 @@ public class RankupMenu implements InventoryHolder {
     public void handleClick(InventoryClickEvent e, Player p) {
         int slot = e.getRawSlot();
 
-        // Division Tabs for current cluster
-        int clusterStart = (page / 5) * 5;
-        int[] tabSlots = {0, 1, 2, 6, 7};
-        for (int i = 0; i < 5; i++) {
-            if (slot == tabSlots[i]) {
-                int targetDiv = clusterStart + i;
-                if (targetDiv < 10) {
-                    new RankupMenu(plugin, p, targetDiv).open();
-                }
+        for (int d = 0; d < TAB_SLOTS.length; d++) {
+            if (slot == TAB_SLOTS[d]) {
+                new RankupMenu(plugin, p, d).open();
                 return;
             }
-        }
-
-        // Jump between Clusters (Slot 5: 0-4 -> 5, Slot 3: 5-9 -> 0)
-        if (slot == 5 && page < 5) {
-            new RankupMenu(plugin, p, 5).open();
-            return;
-        }
-        if (slot == 3 && page >= 5) {
-            new RankupMenu(plugin, p, 0).open();
-            return;
         }
 
         // Settings Toggle (Slot 8)
@@ -319,7 +206,7 @@ public class RankupMenu implements InventoryHolder {
             PlayerSettings s = plugin.getRankManager().getPlayerSettings(p.getUniqueId());
             s.setKineticPushEnabled(!s.isKineticPushEnabled());
             plugin.getRankManager().savePlayerData();
-            p.sendMessage("§b[Rankup] §7Empuje cinético: " + (s.isKineticPushEnabled() ? "§aActivado" : "§cDesactivado"));
+            p.sendMessage("§b[Rankup] §7Kinetic Push: " + (s.isKineticPushEnabled() ? "§aON" : "§cOFF"));
             new RankupMenu(plugin, p, page).open();
             return;
         }
@@ -328,11 +215,11 @@ public class RankupMenu implements InventoryHolder {
         if (slot == 45) {
             Rank rank = plugin.getRankManager().getPlayerRank(p.getUniqueId());
             if (rank == null || rank.getTier() == 0) {
-                p.sendMessage("§cNo tienes un rango activo que requiera mantención.");
+                p.sendMessage("§cYou have no rank to renew.");
                 return;
             }
             if (rank.isPermanent()) {
-                p.sendMessage("§aTu rango actual (" + rank.getDisplayName() + "§a) es permanente y no requiere mantención.");
+                p.sendMessage("§aYour rank is permanent.");
                 return;
             }
             boolean ok = plugin.getRankManager().processMaintenance(p);
@@ -355,7 +242,7 @@ public class RankupMenu implements InventoryHolder {
         }
 
         // Next Page
-        if (slot == 50 && page < 9) {
+        if (slot == 50 && page < DIVISION_NAMES.length - 1) {
             new RankupMenu(plugin, p, page + 1).open();
             return;
         }
@@ -384,12 +271,11 @@ public class RankupMenu implements InventoryHolder {
         }
 
         // Click on current available rank to buy directly
-        int[] rankSlots = {19, 20, 21, 22, 23, 28, 29, 30, 31, 32};
         int startTier = (page * 10) + 1;
         int currentTier = plugin.getRankManager().getPlayerTier(p.getUniqueId());
 
-        for (int i = 0; i < rankSlots.length; i++) {
-            if (slot == rankSlots[i]) {
+        for (int i = 0; i < RANK_SLOTS.length; i++) {
+            if (slot == RANK_SLOTS[i]) {
                 int clickedTier = startTier + i;
                 if (clickedTier == currentTier + 1) {
                     p.closeInventory();
@@ -398,6 +284,13 @@ public class RankupMenu implements InventoryHolder {
                 return;
             }
         }
+    }
+
+    private String nextStatus(Rank next, double balance) {
+        String missing = plugin.getRankManager().missingRequirement(player, next);
+        if (missing != null) return "&c✖ " + missing;
+        if (balance < next.getCost()) return "&c✖ You need &e$" + MONEY_FORMAT.format(next.getCost() - balance) + " &cmore";
+        return "&a✔ Click to rank up";
     }
 
     private ItemStack createItem(Material mat, String name, String... lore) {

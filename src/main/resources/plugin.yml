@@ -3,7 +3,7 @@ version: '${project.version}'
 main: com.drakescraft.rankup.DrakesRankupPlugin
 api-version: '1.21'
 author: SlimefunNewHorizons
-description: Sistema oficial de 50 Rangos Anime/Shonen, Transformaciones Saiyajin, Modo Angel y Sumidero de Economía
+description: 30 anime ranks with light perks, techniques and an economy sink
 softdepend: [Vault, LuckPerms, PlaceholderAPI]
 commands:
   rankup:
@@ -16,6 +16,3 @@ commands:
   transform:
     description: Abre la interfaz interactiva para escoger transformaciones y poderes anime.
     aliases: [transformaciones, ki, poderes, transformacion]
-  rebirth:
-    description: Sistema de Renacimiento Supremo (Rebirth) hasta un máximo de 50 niveles.
-    aliases: [renacer, renacimiento, rebirths]

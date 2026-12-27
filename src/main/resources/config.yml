@@ -1,71 +1,73 @@
 # DrakesRankup - Configuración Principal
 settings:
   # Moneda e integración Vault
-  currency-symbol: "$"
+  currency-symbol: $
   
   # Sonido al subir de rango
   sound:
     enabled: true
-    name: "entity.player.levelup"
+    name: entity.player.levelup
     volume: 1.0
     pitch: 1.2
-
+  
   # Título en pantalla al subir de rango
   title:
     enabled: true
-    title: "&6&l¡RANGO DESBLOQUEADO!"
-    subtitle: "&eHas ascendido a &b{rank}"
+    title: '&6&lRANK UNLOCKED!'
+    subtitle: '&eYou advanced to &b{rank}'
     fade-in: 10
     stay: 50
     fade-out: 10
-
+  
   # Anuncios en el Chat de Minecraft (Broadcast global)
   broadcast:
     enabled: true
     message:
-      - "&8&m--------------------------------------------------"
-      - " &e&lDRAKES RANKUP &8✦ &6¡ASCENSO HISTÓRICO!"
-      - " &7El jugador &f{player} &7ha alcanzado el Rango &b{rank}&7."
-      - " &8[&e{division}&8] &8» &aNivel {tier} / 100"
-      - "&8&m--------------------------------------------------"
-
+    - '&8&m--------------------------------------------------'
+    - ' &e&lDRAKES RANKUP &8✦ &6HISTORIC ASCENT!'
+    - ' &7Player &f{player} &7has reached Rank &b{rank}&7.'
+    - ' &8[&e{division}&8] &8» &aTier {tier} / 30'
+    - '&8&m--------------------------------------------------'
+  
   # Integración LuckPerms (Cero colisión con Dioses VIP)
   luckperms:
     enabled: true
     apply-group: true
-    group-prefix: "rankup_"
+    group-prefix: rankup_
     remove-previous-rankup-group: true
-
+  
   # Filtro de Mundos (Exclusivo para modalidades Custom: SF, OB, SKY)
   world-filter:
     enabled: true
     # BLACKLIST = deniega los mundos en disabled-worlds
     # WHITELIST = solo permite los mundos en enabled-worlds
-    mode: "BLACKLIST"
+    mode: BLACKLIST
     disabled-worlds:
-      - "clasico"
-      - "clasico_nether"
-      - "clasico_the_end"
+    - clasico
+    - clasico_nether
+    - clasico_the_end
     enabled-worlds:
-      - "world"
-      - "world_nether"
-      - "world_the_end"
-      - "bskyblock_world"
-      - "bskyblock_world_nether"
-      - "bskyblock_world_the_end"
-      - "oneblock_world"
-      - "oneblock_world_nether"
-      - "oneblock_world_the_end"
-      - "galactifun_space"
-      - "world_galactifun_earth_orbit"
-      - "world_galactifun_the_moon"
-      - "world_galactifun_mars"
-      - "world_galactifun_venus"
-      - "world_galactifun_titan"
-      - "world_galactifun_enceladus"
-      - "world_galactifun_io"
-    blocked-message: "&c[DrakesCraft] El sistema de rangos y transformaciones es exclusivo de las modalidades custom (Survival SF, OneBlock y SkyBlock). ¡En Survival Clásico no está disponible!"
-
+    - world
+    - world_nether
+    - world_the_end
+    - bskyblock_world
+    - bskyblock_world_nether
+    - bskyblock_world_the_end
+    - oneblock_world
+    - oneblock_world_nether
+    - oneblock_world_the_end
+    - galactifun_space
+    - world_galactifun_earth_orbit
+    - world_galactifun_the_moon
+    - world_galactifun_mars
+    - world_galactifun_venus
+    - world_galactifun_titan
+    - world_galactifun_enceladus
+    - world_galactifun_io
+    blocked-message: '&c[DrakesCraft] The rank and transformation system is exclusive
+      to custom modes (Survival SF, OneBlock, and SkyBlock). It is unavailable in
+      Classic Survival.'
+  
   # Sistema de Mantención y Desgaste (Rank Maintenance & Decay)
   maintenance:
     enabled: true
@@ -77,7 +79,7 @@ settings:
     # CHECKPOINT = Vuelve al último hito/ancla permanente de su división (o a tier 0 si no tiene)
     # RESET = Vuelve directamente a Tier 0
     # SINGLE_TIER = Pierde 1 tier
-    decay-mode: "CHECKPOINT"
+    decay-mode: CHECKPOINT
     # Porcentaje del costo del rango que se cobra como mantención por periodo (0.05 = 5%)
     cost-percentage: 0.05
     # Costo mínimo de mantención en Dragmas
@@ -88,27 +90,27 @@ settings:
     check-interval-minutes: 30
 
 messages:
-  prefix: "&8[&6Rankup&8] "
-  max-rank: "&a¡Felicidades! Ya has alcanzado el rango máximo (&6Rey de los Piratas / Trascendente Supremo&a)."
-  insufficient-funds: "&cNo tienes suficiente dinero para subir a &b{rank}&c. Te faltan &e${missing}&c."
-  success: "&a¡Has ascendido con éxito a &b{rank}&a! Se han descontado &e${cost}&a de tu cuenta."
-  no-permission: "&cNo tienes permisos para ejecutar este comando."
-  reload-success: "&aConfiguración y rangos recargados correctamente."
+  prefix: '&8[&6Rankup&8] '
+  max-rank: '&aCongratulations! You have reached the maximum rank (&6Joy Boy&a).'
+  insufficient-funds: '&cYou do not have enough money to advance to &b{rank}&c. You
+    need &e${missing}&c more.'
+  success: '&aYou advanced to &b{rank}&a! &e${cost}&a has been deducted from your
+    balance.'
+  no-permission: '&cYou do not have permission to run this command.'
+  reload-success: '&aConfiguration and ranks reloaded successfully.'
 
-# Bono de dinero de Jobs (Jobs Reborn): multiplica lo que pagan los trabajos segun el rango,
-# los renacimientos y el VIP++ (bono de banda + booster de dinero). Tier 100 = +50% con estos valores.
+# Jobs money bonus per rank. Tier 30 = +4.5%, just under the first VIP band (+5%).
 jobs-boost:
   enabled: true
-  money-per-tier: 0.005      # +0.5% por tier
-  money-per-rebirth: 0.01    # +1% por renacimiento
-  include-vip: true          # multiplica por DrakesVipApi.getJobsMoneyMultiplier
-  boost-points: false        # tambien los puntos de Jobs (false = solo dinero)
-  cap: 3.0                   # tope del multiplicador total
+  money-per-tier: 0.0015
+  money-per-rebirth: 0.0
+  include-vip: true          # multiplies by DrakesVipApi.getJobsMoneyMultiplier
+  boost-points: false        # true also boosts Jobs points
+  cap: 3.0                   # cap of the total multiplier
 
-# Bono de XP de skills de AuraSkills por rango y renacimientos (permiso auraskills.multiplier.<N>).
-# Se suma al booster de skills de VIP++. Tier 100 = +30% con estos valores.
+# AuraSkills XP bonus per rank (permission auraskills.multiplier.<N>). Tier 30 = +4%.
 skills-boost:
   enabled: true
-  percent-per-tier: 0.3        # +0.3% de XP por tier
-  percent-per-rebirth: 0.5     # +0.5% por renacimiento
-  cap-percent: 60              # tope del bono de Rankup
+  percent-per-tier: 0.15
+  percent-per-rebirth: 0.0
+  cap-percent: 10

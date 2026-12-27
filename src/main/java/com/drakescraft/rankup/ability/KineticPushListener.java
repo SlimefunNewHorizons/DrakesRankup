@@ -38,6 +38,26 @@ public class KineticPushListener implements Listener {
         return plugin.hasExternalFlight(player);
     }
 
+    /** True when a double jump right now would be a rank push and not real flight. */
+    public boolean isPushReady(Player player) {
+        if (!plugin.isWorldAllowed(player.getWorld())) return false;
+        Rank rank = plugin.getRankManager().getPlayerRank(player.getUniqueId());
+        if (rank == null || !rank.isHasKineticPush()) return false;
+        if (!plugin.getRankManager().getPlayerSettings(player.getUniqueId()).isKineticPushEnabled()) return false;
+        long cdMillis = Math.max(1, rank.getPushCooldownSeconds()) * 1000L;
+        return System.currentTimeMillis() - cooldowns.getOrDefault(player.getUniqueId(), 0L) >= cdMillis;
+    }
+
+    /** The push leaves allowFlight on while it is ready: it must not follow the player to a world without ranks. */
+    @EventHandler
+    public void onWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        Player player = event.getPlayer();
+        if (plugin.isWorldAllowed(event.getFrom()) && !plugin.isWorldAllowed(player.getWorld()) && !hasFlightBypass(player)) {
+            player.setFlying(false);
+            player.setAllowFlight(false);
+        }
+    }
+
     public void updatePushEligibility(Player player) {
         if (player == null || !player.isOnline()) return;
         if (player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) return;

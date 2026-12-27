@@ -725,6 +725,17 @@ public class DragonBallListener implements Listener {
         // permitir que Bukkit/Slimefun gestione el vuelo estándar normalmente.
         if (plugin.hasExternalFlight(player)) return;
 
+        // Los rangos no dan vuelo: el impulso de Ki es solo de staff. Un jugador solo puede tener
+        // aqui el doble salto de KineticPushListener, que corre despues y lo resuelve.
+        if (!isFlightStaff(player)) {
+            if (!plugin.getKineticPushListener().isPushReady(player)) {
+                event.setCancelled(true);
+                player.setFlying(false);
+                player.setAllowFlight(false);
+            }
+            return;
+        }
+
         UUID uuid = player.getUniqueId();
         PlayerSettings settings = plugin.getRankManager().getPlayerSettings(uuid);
         if (!settings.isAbilitiesEnabled() || !settings.isKiFlightEnabled()) {
@@ -738,16 +749,6 @@ public class DragonBallListener implements Listener {
 
         Rank rank = plugin.getRankManager().getPlayerRank(uuid);
         int tier = (rank != null) ? rank.getTier() : 0;
-        boolean hasTransform = isAnyTransformationActive(uuid);
-        boolean hasStaff = (player.hasPermission("drakesrankup.staff") || plugin.getStaffManager().isAngel(uuid));
-        boolean eligible = (tier >= 31 || hasTransform || hasStaff);
-
-        if (!eligible) {
-            player.setFlying(false);
-            player.setAllowFlight(false);
-            return;
-        }
-
         event.setCancelled(true);
         player.setFlying(false);
 
@@ -845,8 +846,9 @@ public class DragonBallListener implements Listener {
         boolean hasExternal = plugin.hasExternalFlight(player);
         PlayerSettings settings = plugin.getRankManager().getPlayerSettings(uuid);
 
-        if (!settings.isAbilitiesEnabled() || !settings.isKiFlightEnabled()) {
-            if (!hasExternal) {
+        boolean staff = isFlightStaff(player);
+        if (!staff || !settings.isAbilitiesEnabled() || !settings.isKiFlightEnabled()) {
+            if (!hasExternal && (staff || !plugin.getKineticPushListener().isPushReady(player))) {
                 if (player.isFlying()) {
                     player.setFlying(false);
                 }
@@ -865,29 +867,9 @@ public class DragonBallListener implements Listener {
             return;
         }
 
-        Rank rank = plugin.getRankManager().getPlayerRank(uuid);
-        int tier = (rank != null) ? rank.getTier() : 0;
-        boolean hasTransform = isAnyTransformationActive(uuid);
-        boolean hasStaff = (player.hasPermission("drakesrankup.staff") || plugin.getStaffManager().isAngel(uuid));
-        boolean eligible = (tier >= 31 || hasTransform || hasStaff);
-
-        if (!hasExternal) {
-            if (eligible) {
-                long now = System.currentTimeMillis();
-                long ready = kiFlightCooldown.getOrDefault(uuid, 0L);
-                if (now >= ready) {
-                    if (!player.getAllowFlight()) {
-                        player.setAllowFlight(true);
-                    }
-                }
-            } else {
-                if (player.getAllowFlight()) {
-                    player.setAllowFlight(false);
-                }
-                if (player.isFlying()) {
-                    player.setFlying(false);
-                }
-            }
+        if (!hasExternal && !player.getAllowFlight()
+                && System.currentTimeMillis() >= kiFlightCooldown.getOrDefault(uuid, 0L)) {
+            player.setAllowFlight(true);
         }
 
         // ==========================================
@@ -898,6 +880,10 @@ public class DragonBallListener implements Listener {
         if (to != null && (from.getX() != to.getX() || from.getY() != to.getY() || from.getZ() != to.getZ())) {
             spawnMovementTrail(player, uuid);
         }
+    }
+
+    private boolean isFlightStaff(Player player) {
+        return player.hasPermission("drakesrankup.staff") || plugin.getStaffManager().isAngel(player.getUniqueId());
     }
 
     public boolean isAnyTransformationActive(UUID uuid) {

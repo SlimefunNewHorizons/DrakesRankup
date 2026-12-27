@@ -161,7 +161,7 @@ public class OnePieceListener implements Listener {
 
         int rebirths = plugin.getRankManager().getRebirthCount(uuid);
         double cdr = 1.0 - Math.min(0.5, rebirths * 0.01);
-        santoryuCooldown.put(uuid, now + (long)(8000L * cdr));
+        santoryuCooldown.put(uuid, now + (long)(30000L * cdr));
 
         Location eye = player.getEyeLocation();
         Vector dir = eye.getDirection().normalize();
@@ -189,7 +189,7 @@ public class OnePieceListener implements Listener {
                 if (!hitList.contains(entity)) {
                     hitList.add(entity);
                     try {
-                        double dmg = 12.0 * (1.0 + rebirths * 0.03);
+                        double dmg = 4.0 * (1.0 + rebirths * 0.03);
                         entity.damage(dmg, player);
                         Vector knock = dir.clone().multiply(0.85).setY(0.28);
                         entity.setVelocity(knock);
@@ -198,7 +198,7 @@ public class OnePieceListener implements Listener {
             }
         }
 
-        player.sendActionBar(Component.text("§2⚔ ¡ESTILO TRES ESPADAS: CORTE DEL DRAGÓN VOLADOR! §7(Recarga: 8s)"));
+        player.sendActionBar(Component.text("§2⚔ ¡ESTILO TRES ESPADAS: CORTE DEL DRAGÓN VOLADOR! §7(Recarga: 30s)"));
     }
 
     public void revertTransformations(Player player) {
@@ -249,19 +249,16 @@ public class OnePieceListener implements Listener {
 
         int rebirths = plugin.getRankManager().getRebirthCount(uuid);
         double cdr = 1.0 - Math.min(0.5, rebirths * 0.01);
-        gear4Cooldown.put(uuid, now + (long)(60000L * cdr));
-        activeGear4.put(uuid, now + 240000L); // 4 MINUTOS (240s)
+        gear4Cooldown.put(uuid, now + (long)(120000L * cdr));
+        activeGear4.put(uuid, now + 20000L);
 
         try {
             var attr = player.getAttribute(Attribute.SCALE);
             if (attr != null) attr.setBaseValue(1.35); // Inflado Bounceman
         } catch (Throwable ignored) {}
 
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 4800, 2));
-        player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 4800, 1));
-        player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 4800, 1));
-        player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 4800, 1));
-        player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 4800, 0));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 400, 1));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 400, 1));
 
         Location loc = player.getLocation();
         try {
@@ -276,7 +273,7 @@ public class OnePieceListener implements Listener {
         } catch (Exception ignored) {}
 
         player.sendTitle("§4§lGEAR FOURTH: BOUNCEMAN", "§c¡Haki de Armamento colosal + Rebote elástico continuo!", 5, 50, 10);
-        player.sendActionBar(Component.text("§4⚡ ¡GEAR 4 BOUNCEMAN ACTIVO! Rebotes automáticos, Velocidad III y Fuerza II por 4 minutos"));
+        player.sendActionBar(Component.text("§4⚡ ¡GEAR 4 BOUNCEMAN ACTIVO! Speed II and bounces for 20 seconds"));
 
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             activeGear4.remove(uuid);
@@ -284,12 +281,9 @@ public class OnePieceListener implements Listener {
             if (player.isOnline()) {
                 player.removePotionEffect(PotionEffectType.SPEED);
                 player.removePotionEffect(PotionEffectType.JUMP_BOOST);
-                player.removePotionEffect(PotionEffectType.STRENGTH);
-                player.removePotionEffect(PotionEffectType.RESISTANCE);
-                player.removePotionEffect(PotionEffectType.REGENERATION);
                 player.sendMessage("§4[Rankup] El Gear 4 ha concluido: el haki consumido se disipa.");
             }
-        }, 4800L);
+        }, 400L);
     }
 
     // ==========================================
@@ -424,9 +418,9 @@ public class OnePieceListener implements Listener {
 
         event.setCancelled(true);
         double fallDist = player.getFallDistance();
-        double bounceY = Math.min(2.5, Math.max(0.9, fallDist * 0.20));
+        double bounceY = Math.min(1.0, Math.max(0.6, fallDist * 0.10));
         Vector v = player.getVelocity();
-        player.setVelocity(new Vector(v.getX() * 1.25, bounceY, v.getZ() * 1.25));
+        player.setVelocity(new Vector(v.getX(), bounceY, v.getZ()));
         player.setFallDistance(0);
 
         Location loc = player.getLocation();
@@ -441,7 +435,7 @@ public class OnePieceListener implements Listener {
         // Impacto sísmico en terreno abierto si cayó más de 2 bloques
         if (fallDist >= 2.0) {
             int rebirths = plugin.getRankManager().getRebirthCount(uuid);
-            double baseDamage = (12.0 + fallDist * 0.9) * (1.0 + rebirths * 0.03);
+            double baseDamage = Math.min(5.0, 2.0 + fallDist * 0.1) * (1.0 + rebirths * 0.03);
 
             for (Entity e : player.getNearbyEntities(6.0, 3.5, 6.0)) {
                 if (e instanceof LivingEntity target && e != player && target.isValid() && target.getLocation().isChunkLoaded()) {
@@ -449,9 +443,6 @@ public class OnePieceListener implements Listener {
                     Vector knock = target.getLocation().toVector().subtract(loc.toVector()).normalize().multiply(1.5).setY(0.5);
                     target.setVelocity(knock);
                 }
-            }
-            if (plugin.getProtectionGate() != null) {
-                plugin.getProtectionGate().applyTerrainExplosion(player, loc, 2.5f, false);
             }
         }
     }
@@ -759,7 +750,7 @@ public class OnePieceListener implements Listener {
 
         int rebirths = plugin.getRankManager().getRebirthCount(uuid);
         double cdr = 1.0 - Math.min(0.5, rebirths * 0.01);
-        conquerorCooldown.put(uuid, now + (long)(30000L * cdr));
+        conquerorCooldown.put(uuid, now + (long)(60000L * cdr));
 
         Location loc = player.getLocation();
         try {
@@ -772,26 +763,18 @@ public class OnePieceListener implements Listener {
         } catch (Exception ignored) {}
 
         int knocked = 0;
-        for (Entity e : player.getNearbyEntities(16.0, 6.0, 16.0)) {
+        for (Entity e : player.getNearbyEntities(8.0, 4.0, 8.0)) {
             if (e instanceof LivingEntity target && e != player && target.isValid() && target.getLocation().isChunkLoaded()) {
-                knocked++;
                 if (target instanceof Monster) {
-                    if (target.getHealth() <= 30.0) {
-                        target.damage(999.0, player); // Desmayo/muerte instantánea para débiles
-                    } else {
-                        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 140, 3));
-                        target.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 140, 2));
-                    }
-                } else if (target instanceof Player victim) {
-                    victim.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 2));
-                    victim.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 60, 0));
-                    victim.sendTitle("§4§l¡VOLUNTAD DEL CONQUISTADOR!", "§7Abrumado por el Haki de " + player.getName(), 5, 30, 10);
+                    knocked++;
+                    target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 1));
+                    target.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 100, 0));
                 }
             }
         }
 
         player.sendTitle("§4§lHAOSHOKU HAKI", "§c¡Estallido de Voluntad Divina!", 5, 40, 10);
-        player.sendActionBar(Component.text("§4👑 ¡HAKI DEL CONQUISTADOR! §e" + knocked + " §7enemigos paralizados o noqueados."));
+        player.sendActionBar(Component.text("§4👑 ¡HAKI DEL CONQUISTADOR! §e" + knocked + " §7monsters weakened."));
     }
 
     // ==========================================
@@ -806,11 +789,11 @@ public class OnePieceListener implements Listener {
         PlayerSettings settings = plugin.getRankManager().getPlayerSettings(uuid);
         String equipped = settings.getActiveTransformation();
 
-        // 1. Kenbunshoku Haki (Observación): 30% esquiva automática
+        // 1. Kenbunshoku Haki (Observación): 8% de esquiva
         boolean hasObservation = tier >= 28 || "HAKI".equalsIgnoreCase(equipped) || isGear5Active(uuid)
                 || (rank != null && rank.getAbilityType() == AbilityType.KENBUNSHOKU_HAKI);
 
-        if (hasObservation && Math.random() < 0.30) {
+        if (hasObservation && Math.random() < 0.08) {
             event.setCancelled(true);
             try {
                 Location dloc = defender.getLocation();
@@ -821,12 +804,12 @@ public class OnePieceListener implements Listener {
             return;
         }
 
-        // 2. Busoshoku Haki (Armamento): 25% reducción de daño físico
+        // 2. Busoshoku Haki (Armamento): 5% menos de daño
         boolean hasArmament = tier >= 30 || "HAKI".equalsIgnoreCase(equipped) || isGear4Active(uuid)
                 || (rank != null && rank.getAbilityType() == AbilityType.BUSOSHOKU_HAKI);
 
         if (hasArmament) {
-            event.setDamage(event.getDamage() * 0.75);
+            event.setDamage(event.getDamage() * 0.95);
             try {
                 defender.getWorld().spawnParticle(Particle.SQUID_INK, defender.getLocation().add(0, 1.0, 0), 4, 0.2, 0.3, 0.2, 0.02);
             } catch (Exception ignored) {}
@@ -845,19 +828,19 @@ public class OnePieceListener implements Listener {
 
         // Bonificaciones de transformación
         if (isGear4Active(uuid)) {
-            event.setDamage(event.getDamage() * 1.6);
+            event.setDamage(event.getDamage() * 1.15);
         } else if (isGear5Active(uuid)) {
             event.setDamage(event.getDamage() * 1.75);
         } else if (isGear3Active(uuid)) {
             event.setDamage(event.getDamage() * 1.5);
         }
 
-        // Haki de Armamento (Ofensivo: +45% daño físico)
+        // Haki de Armamento (Ofensivo: +8% de daño)
         boolean hasArmament = tier >= 30 || "HAKI".equalsIgnoreCase(equipped) || isGear4Active(uuid)
                 || (rank != null && rank.getAbilityType() == AbilityType.BUSOSHOKU_HAKI);
 
         if (hasArmament) {
-            event.setDamage(event.getDamage() * 1.45);
+            event.setDamage(event.getDamage() * 1.08);
             try {
                 Location tLoc = event.getEntity().getLocation().add(0, 1.0, 0);
                 attacker.getWorld().spawnParticle(Particle.SQUID_INK, tLoc, 8, 0.25, 0.35, 0.25, 0.03);

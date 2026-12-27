@@ -58,6 +58,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage("§cSolo jugadores pueden usar el magnetismo.");
                 return true;
             }
+            if (!hasTechnique(player, "JIKI_MAGNET")) return true;
             if (plugin.getSpecialAbilitiesListener() != null) {
                 plugin.getSpecialAbilitiesListener().triggerMagnetVortex(player);
             }
@@ -69,6 +70,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage("§cSolo jugadores pueden usar los filos danzantes.");
                 return true;
             }
+            if (!hasTechnique(player, "DANCING_BLADES")) return true;
             if (plugin.getSpecialAbilitiesListener() != null) {
                 plugin.getSpecialAbilitiesListener().toggleDancingBlades(player);
             }
@@ -80,6 +82,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage("§cSolo jugadores pueden liberar Haki del Conquistador.");
                 return true;
             }
+            if (!hasTechnique(player, "HAKI_CONQUEROR")) return true;
             if (plugin.getOnePieceListener() != null) {
                 plugin.getOnePieceListener().triggerConquerorHaki(player);
             }
@@ -91,7 +94,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage("§cNo tienes permiso para ejecutar este comando.");
                 return true;
             }
-            sender.sendMessage("§e[DrakesRankup] Iniciando auto-configuración de los 100 rangos en LuckPerms y TAB...");
+            sender.sendMessage("§e[DrakesRankup] Iniciando auto-configuración de los rangos en LuckPerms y TAB...");
             plugin.getRankManager().autoConfigureLuckPermsAndTab(sender);
             return true;
         }
@@ -212,19 +215,6 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
 
-            if (feature.startsWith("vuel") || feature.equals("flight") || feature.equals("ki")) {
-                boolean newState = !s.isKiFlightEnabled();
-                s.setKiFlightEnabled(newState);
-                plugin.getRankManager().savePlayerData();
-                player.setFlySpeed(0.10f);
-                if (!newState && !plugin.hasExternalFlight(player) && player.getGameMode() != org.bukkit.GameMode.CREATIVE && player.getGameMode() != org.bukkit.GameMode.SPECTATOR) {
-                    player.setFlying(false);
-                    player.setAllowFlight(false);
-                }
-                player.sendMessage("§7Vuelo de Ki supersónico: " + (newState ? "§aActivado" : "§cDesactivado (Velocidad normal restaurada)"));
-                return true;
-            }
-
             if (feature.startsWith("habil") || feature.equals("abilities")) {
                 boolean newState = !s.isAbilitiesEnabled();
                 s.setAbilitiesEnabled(newState);
@@ -240,7 +230,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
 
-            player.sendMessage("§cOpción no válida. Usa: /rankup toggle <empuje | particulas | habilidades | vuelo>");
+            player.sendMessage("§cOpción no válida. Usa: /rankup toggle <empuje | particulas | habilidades>");
             return true;
         }
 
@@ -420,15 +410,13 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         sender.sendMessage("§eComandos de DrakesRankup:");
         sender.sendMessage(" §6/rankup §7- Asciende al siguiente rango");
-        sender.sendMessage(" §6/rankup kit §7- Reclama el kit diario de tu división anime con objetos custom");
-        sender.sendMessage(" §6/rankup maintain §7(o /rankup mantener) - Alimenta el Núcleo y renueva la estabilidad");
-        sender.sendMessage(" §6/rankup max §7- Sube al rango máximo que puedas pagar");
-        sender.sendMessage(" §6/rankup gui §7(o /ranks) - Abre el menú visual de las 10 divisiones");
-        sender.sendMessage(" §6/rankup magnet §7- Activa el Vórtice Magnético (200 bloques)");
-        sender.sendMessage(" §6/rankup blades §7- Activa Filos Danzantes / Aura Kill");
-        sender.sendMessage(" §6/rankup conqueror §7- Desata el Haki del Conquistador Haoshoku");
+        sender.sendMessage(" §6/rankup kit §7- Claims the one-time kit of your division");
+        sender.sendMessage(" §6/rankup maintain §7- Renews a temporary rank");
+        sender.sendMessage(" §6/rankup max §7- Buys every rank you can afford and qualify for");
+        sender.sendMessage(" §6/rankup gui §7(or /ranks) - Opens the 3 divisions menu");
+        sender.sendMessage(" §6/rankup conqueror §7- Conqueror's Haki (Tier 30)");
         sender.sendMessage(" §6/rankup info §7- Consulta tus habilidades, estabilidad y progreso");
-        sender.sendMessage(" §6/rankup toggle [particulas|empuje|habilidades|vuelo] §7- Ajustes personales");
+        sender.sendMessage(" §6/rankup toggle [particulas|empuje|habilidades] §7- Ajustes personales");
         if (sender.hasPermission("drakesrankup.staff")) {
             int maxTier = plugin.getRankManager().getMaxTier();
             sender.sendMessage(" §b/rankup test <1-" + maxTier + "> §7- Modo Staff de pruebas de rango instantáneo");
@@ -437,18 +425,29 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    /** Commands used to skip the tier check that the menu and the clicks do. */
+    private boolean hasTechnique(Player player, String key) {
+        if (player.hasPermission("drakesrankup.staff")
+                || plugin.getRankManager().getPlayerTier(player.getUniqueId())
+                >= com.drakescraft.rankup.ability.TransformationCatalog.requiredTier(key)) {
+            return true;
+        }
+        player.sendMessage("§cYour rank does not unlock that technique.");
+        return false;
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> list = new ArrayList<>();
         if (args.length == 1) {
-            list.addAll(Arrays.asList("gui", "kit", "max", "bolsa", "maintain", "mantener", "magnet", "blades", "conqueror", "info", "toggle", "admin"));
+            list.addAll(Arrays.asList("gui", "kit", "max", "bolsa", "maintain", "mantener", "conqueror", "info", "toggle", "admin"));
             if (sender.hasPermission("drakesrankup.staff")) {
                 list.add("test");
             }
         } else if (args.length == 2 && args[0].equalsIgnoreCase("toggle")) {
-            list.addAll(Arrays.asList("empuje", "particulas", "habilidades", "vuelo", "ki"));
+            list.addAll(Arrays.asList("empuje", "particulas", "habilidades"));
         } else if (args.length == 2 && args[0].equalsIgnoreCase("test")) {
-            list.addAll(Arrays.asList("reset", "1", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100"));
+            list.addAll(Arrays.asList("reset", "1", "10", "20", "30"));
         } else if (args.length == 2 && args[0].equalsIgnoreCase("admin")) {
             list.addAll(Arrays.asList("set", "reset", "max", "reload", "bolsa"));
         }

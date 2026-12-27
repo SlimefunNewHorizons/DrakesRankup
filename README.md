@@ -37,15 +37,19 @@
 
 ## 📖 What is DrakesRankup?
 
-DrakesRankup drives player progression with customizable rank requirements (Dracmas, playtime, block breaks, Slimefun researches) and automated perk unlocking.
+DrakesRankup is the long-term progression ladder of DrakesCraft: **30 ranks in 3 divisions**, bought with in-game money. It works in the Slimefun, OneBlock, SkyBlock and OneChunk modes; Classic Survival is excluded.
+
+Design rule: no rank may give more than the first VIP rank, and no rank grants flight.
 
 ---
 
 ## ⚙️ Key Features & Systems
 
-* 🏆 **Flexible Requirements**: Combine economy costs, playtime thresholds, and Slimefun researches into rank criteria.
-* 📋 **Intuitive GUI Ladder**: Visual `/rankup` and `/ranks` interfaces showing current progress percentages.
-* 🎁 **Automated Tier Rewards**: Grant commands, permissions, vault pages, and crate keys upon ranking up.
+* 🏆 **Requirements**: money for every rank, plus playtime and mob kills from rank 6 (`playtime-hours` and `mob-kills` in `ranks.yml`).
+* 📋 **GUI**: `/rankup` (or `/ranks`) shows progress, requirements and perks. `/rankup max` buys every affordable rank.
+* 🎁 **Small permanent perks**: a few homes, vaults and island blocks, one kit per division, and minor Jobs and skill bonuses.
+* 🛡️ **Maintenance**: ranks 1-10, 20 and 30 are permanent; the rest are renewed every 30 days with `/rankup maintain` or fall back to the last permanent rank.
+* 🔧 **Permissions**: `/rankup setuplp` rewrites the permissions of every rank group in LuckPerms from `ranks.yml` and keeps existing prefixes.
 
 ---
 

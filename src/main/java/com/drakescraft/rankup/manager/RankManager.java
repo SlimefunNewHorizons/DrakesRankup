@@ -93,7 +93,7 @@ public class RankManager {
 
                 String particleType = sec.getString(key + ".particle", "NONE");
 
-                boolean defaultPermanent = (tier <= 10 || tier % 10 == 0 || tier == 100);
+                boolean defaultPermanent = (tier <= 10 || tier % 10 == 0);
                 boolean permanent = sec.getBoolean(key + ".permanent", defaultPermanent);
 
                 double costPercentage = plugin.getConfig().getDouble("settings.maintenance.cost-percentage", 0.05);
@@ -102,7 +102,8 @@ public class RankManager {
                 double maintenanceCost = sec.getDouble(key + ".maintenance-cost", defaultMCost);
 
                 Rank rank = new Rank(tier, key, displayName, division, cost, mat, perms, perks, rewardCommands,
-                        hasPush, pushMult, pushCd, abilityType, particleType, permanent, maintenanceCost);
+                        hasPush, pushMult, pushCd, abilityType, particleType, permanent, maintenanceCost,
+                        sec.getInt(key + ".playtime-hours", 0), sec.getInt(key + ".mob-kills", 0));
                 ranksByTier.put(tier, rank);
                 ranksById.put(key.toLowerCase(), rank);
             }
@@ -205,7 +206,7 @@ public class RankManager {
     }
 
     public int getMaxTier() {
-        return ranksByTier.isEmpty() ? 100 : Collections.max(ranksByTier.keySet());
+        return ranksByTier.isEmpty() ? 0 : Collections.max(ranksByTier.keySet());
     }
 
     public Rank getPlayerRank(UUID uuid) {
@@ -240,50 +241,17 @@ public class RankManager {
         savePlayerData();
     }
 
-    public boolean processRebirth(Player player) {
-        if (player == null || !player.isOnline()) return false;
-        if (!plugin.isWorldAllowed(player.getWorld())) {
-            player.sendMessage(plugin.getWorldBlockedMessage());
-            return false;
+    /** First unmet non-money requirement of a rank, ready to show to the player, or null. */
+    public String missingRequirement(Player player, Rank rank) {
+        long hours = player.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE) / 72_000L;
+        if (hours < rank.getPlaytimeHours()) {
+            return "Playtime: " + hours + "/" + rank.getPlaytimeHours() + " h";
         }
-        UUID uuid = player.getUniqueId();
-        int currentTier = getPlayerTier(uuid);
-        int maxTier = ranksByTier.isEmpty() ? 100 : Collections.max(ranksByTier.keySet());
-
-        if (currentTier < maxTier) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&',
-                    "&c[Rebirth] Debes alcanzar la Cima Absoluta (&6Tier " + maxTier + "&c) para poder renacer. Rango actual: &eTier " + currentTier));
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            return false;
+        int kills = player.getStatistic(org.bukkit.Statistic.MOB_KILLS);
+        if (kills < rank.getMobKills()) {
+            return "Mob kills: " + kills + "/" + rank.getMobKills();
         }
-
-        PlayerSettings settings = getPlayerSettings(uuid);
-        if (settings.getRebirthCount() >= 50) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&',
-                    "&6[Rebirth] &c¡Ya has alcanzado el límite supremo de 50 Rebirths!"));
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            return false;
-        }
-
-        int nextRebirth = settings.getRebirthCount() + 1;
-        settings.setRebirthCount(nextRebirth);
-        setPlayerTier(uuid, 1); // Reset al Tier 1
-        resetMaintenance(uuid);
-        savePlayerData();
-
-        org.bukkit.Location loc = player.getLocation();
-        player.sendTitle("§6§l¡RENACIMIENTO SUPREMO!", "§eRebirth " + nextRebirth + "/50 (+3% daño permanente)", 10, 70, 20);
-        player.playSound(loc, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
-        player.playSound(loc, Sound.ITEM_TOTEM_USE, 0.8f, 1.1f);
-        player.playSound(loc, Sound.ENTITY_ENDER_DRAGON_GROWL, 0.7f, 1.5f);
-        try {
-            loc.getWorld().spawnParticle(org.bukkit.Particle.TOTEM_OF_UNDYING, loc.clone().add(0, 1.0, 0), 80, 0.8, 1.0, 0.8, 0.2);
-            loc.getWorld().spawnParticle(org.bukkit.Particle.FLASH, loc.clone().add(0, 1.5, 0), 2, 0, 0, 0, 0, org.bukkit.Color.WHITE);
-        } catch (Exception ignored) {}
-
-        Bukkit.broadcast(net.kyori.adventure.text.Component.text(ChatColor.translateAlternateColorCodes('&',
-                "&6&lDRAKES RANKUP &8▶ &f¡El guerrero &e&l" + player.getName() + " &fha completado el camino y alcanzado el &d&lREBIRTH " + nextRebirth + "&f/50!")));
-        return true;
+        return null;
     }
 
     // ==========================================
@@ -479,11 +447,7 @@ public class RankManager {
     }
 
     public int getLastCheckpointTier(int currentTier) {
-        if (currentTier <= 10) return Math.min(currentTier, 10);
-        if (currentTier <= 20) return 10;
-        if (currentTier <= 30) return 20;
-        if (currentTier <= 40) return 30;
-        return 40;
+        return currentTier <= 10 ? currentTier : ((currentTier - 1) / 10) * 10;
     }
 
     public boolean checkDecay(UUID uuid, boolean notifyIfOnline) {
@@ -613,6 +577,13 @@ public class RankManager {
             return false;
         }
 
+        String missingReq = missingRequirement(player, next);
+        if (missingReq != null) {
+            player.sendMessage("§cYou are not ready for " + ChatColor.translateAlternateColorCodes('&', next.getDisplayName())
+                    + " §cyet. §7" + missingReq);
+            return false;
+        }
+
         Economy eco = plugin.getEconomy();
         if (eco != null) {
             double fondos = getFondosAscenso(player);
@@ -699,7 +670,7 @@ public class RankManager {
         }
         UUID uuid = player.getUniqueId();
         int currentTier = getPlayerTier(uuid);
-        int maxTier = ranksByTier.isEmpty() ? 100 : Collections.max(ranksByTier.keySet());
+        int maxTier = ranksByTier.isEmpty() ? 0 : Collections.max(ranksByTier.keySet());
         if (currentTier >= maxTier) {
             player.sendMessage(ChatColor.translateAlternateColorCodes('&', plugin.getConfig().getString("messages.max-rank", "&aYa has alcanzado el rango máximo.")));
             return 0;
@@ -714,7 +685,7 @@ public class RankManager {
         for (int t = currentTier + 1; t <= maxTier; t++) {
             Rank r = ranksByTier.get(t);
             if (r == null) break;
-            if (totalCost + r.getCost() <= balance) {
+            if (totalCost + r.getCost() <= balance && missingRequirement(player, r) == null) {
                 totalCost += r.getCost();
                 targetTier = t;
             } else {
@@ -725,6 +696,11 @@ public class RankManager {
         if (targetTier == currentTier) {
             Rank next = ranksByTier.get(currentTier + 1);
             if (next != null) {
+                String missingReq = missingRequirement(player, next);
+                if (missingReq != null) {
+                    player.sendMessage("§cYou are not ready for the next rank yet. §7" + missingReq);
+                    return 0;
+                }
                 double missing = next.getCost() - balance;
                 player.sendMessage("§cNo tienes suficiente dinero para ascender al siguiente rango (" + next.getDisplayName() + "§c). Te faltan §e$" + MONEY_FORMAT.format(missing) + "§c.");
             }
@@ -764,39 +740,34 @@ public class RankManager {
         return ranksGained;
     }
 
-    public void expandIslandProtectionRanges(Player player, int tier) {
-        if (player == null || !player.isOnline() || tier <= 0) return;
-        int newRange = 64 + tier;
-        int chunkRange = 16 + tier;
+    /** Extra island radius granted by a tier: 1 block every 5 tiers, always below the first VIP (+8). */
+    public static int islandRangeBonus(int tier) {
+        return Math.max(0, tier) / 5;
+    }
 
-        if (Bukkit.getPluginManager().isPluginEnabled("BentoBox")) {
-            try {
-                Class<?> bboxClass = Class.forName("world.bentobox.bentobox.BentoBox");
-                Object bbox = bboxClass.getMethod("getInstance").invoke(null);
-                Object islandsManager = bboxClass.getMethod("getIslands").invoke(bbox);
-                java.lang.reflect.Method getIslandsMethod = islandsManager.getClass().getMethod("getIslands", UUID.class);
-                java.util.Collection<?> islands = (java.util.Collection<?>) getIslandsMethod.invoke(islandsManager, player.getUniqueId());
-                if (islands != null) {
-                    for (Object island : islands) {
-                        java.lang.reflect.Method getOwnerMethod = island.getClass().getMethod("getOwner");
-                        UUID owner = (UUID) getOwnerMethod.invoke(island);
-                        if (owner != null && owner.equals(player.getUniqueId())) {
-                            java.lang.reflect.Method getRangeMethod = island.getClass().getMethod("getProtectionRange");
-                            int oldRange = (int) getRangeMethod.invoke(island);
-                            int targetRange = Math.max(oldRange, newRange);
-                            if (targetRange > oldRange) {
-                                java.lang.reflect.Method setRangeMethod = island.getClass().getMethod("setProtectionRange", int.class);
-                                setRangeMethod.invoke(island, targetRange);
-                                player.sendMessage("§e[DrakesCraft] §a¡El radio de protección de tu isla se expandió a §6" + targetRange + " bloques §a(+" + tier + " por tu Rango)!");
-                            }
-                        }
-                    }
+    /** Grows the player's own islands to the radius of the tier. Never shrinks one. */
+    public void expandIslandProtectionRanges(Player player, int tier) {
+        if (player == null || !player.isOnline() || islandRangeBonus(tier) <= 0) return;
+        if (!Bukkit.getPluginManager().isPluginEnabled("BentoBox")) return;
+        try {
+            Object bbox = Class.forName("world.bentobox.bentobox.BentoBox").getMethod("getInstance").invoke(null);
+            Object manager = bbox.getClass().getMethod("getIslands").invoke(bbox);
+            java.util.Collection<?> islands = (java.util.Collection<?>) manager.getClass()
+                    .getMethod("getIslands", UUID.class).invoke(manager, player.getUniqueId());
+            if (islands == null) return;
+            for (Object island : islands) {
+                if (!player.getUniqueId().equals(island.getClass().getMethod("getOwner").invoke(island))) continue;
+                int base = "ChunkBlock".equalsIgnoreCase(String.valueOf(
+                        island.getClass().getMethod("getGameMode").invoke(island))) ? 16 : 64;
+                int target = base + islandRangeBonus(tier);
+                int current = (int) island.getClass().getMethod("getProtectionRange").invoke(island);
+                if (target > current) {
+                    island.getClass().getMethod("setProtectionRange", int.class).invoke(island, target);
+                    player.sendMessage("§e[DrakesCraft] §aYour island protection radius grew to §6" + target + " blocks§a.");
                 }
-            } catch (Throwable t) {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "bsbadmin range set " + player.getName() + " " + newRange);
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "obadmin range set " + player.getName() + " " + newRange);
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "chadmin range set " + player.getName() + " " + chunkRange);
             }
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            plugin.getLogger().warning("Could not update the island radius of " + player.getName() + ": " + ex.getMessage());
         }
     }
 
@@ -916,8 +887,8 @@ public class RankManager {
     }
 
     /**
-     * Auto-configurador de LuckPerms y TAB para los 100 rangos en orden estricto de menor a mayor.
-     * Crea los grupos rankup_<id>, asigna pesos (1..100), prefijos y permisos acumulativos.
+     * Auto-configurador de LuckPerms y TAB para todos los rangos en orden estricto de menor a mayor.
+     * Crea los grupos rankup_<id>, asigna pesos (por tier), prefijos y permisos acumulativos.
      */
     public synchronized int autoConfigureLuckPermsAndTab(org.bukkit.command.CommandSender sender) {
         if (!Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
@@ -942,10 +913,12 @@ public class RankManager {
 
                 int weight = rank.getTier();
                 // Limpiar pesos y prefijos antiguos para evitar duplicados
+                // Los permisos se reescriben enteros desde ranks.yml; el prefijo solo se crea si falta
+                // (los del servidor llevan glifos puestos a mano).
                 group.data().clear(node -> node instanceof net.luckperms.api.node.types.WeightNode
-                        || node instanceof net.luckperms.api.node.types.PrefixNode);
+                        || node instanceof PermissionNode);
 
-                // Asignar peso ordenado 1 a 100
+                // Peso = tier
                 group.data().add(net.luckperms.api.node.types.WeightNode.builder(weight).build());
             if (weight > 1) {
                 Rank prevRank = getRankByTier(weight - 1);
@@ -956,7 +929,9 @@ public class RankManager {
 
                 // Prefijo ordenado para TAB y Chat
                 String prefixStr = rank.getDisplayName() + " &8▸ &r";
-                group.data().add(net.luckperms.api.node.types.PrefixNode.builder(prefixStr, weight).build());
+                if (group.data().toCollection().stream().noneMatch(n -> n instanceof net.luckperms.api.node.types.PrefixNode)) {
+                    group.data().add(net.luckperms.api.node.types.PrefixNode.builder(prefixStr, weight).build());
+                }
 
                 // Permiso de tier
                 group.data().add(net.luckperms.api.node.types.PermissionNode.builder("drakesrankup.tier." + weight).build());
@@ -976,7 +951,7 @@ public class RankManager {
         }
 
         if (sender != null) {
-            sender.sendMessage("§a[DrakesRankup] ¡Éxito! Se han configurado y ordenado §e" + configured + " rangos§a en LuckPerms (Pesos 1 al 100).");
+            sender.sendMessage("§a[DrakesRankup] ¡Éxito! Se han configurado y ordenado §e" + configured + " rangos§a en LuckPerms .");
             sender.sendMessage("§7Los prefijos y el orden de tabulador (TAB) se actualizarán automáticamente con las prioridades de peso.");
         }
         return configured;

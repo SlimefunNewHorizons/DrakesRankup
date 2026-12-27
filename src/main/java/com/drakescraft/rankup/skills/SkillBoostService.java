@@ -42,8 +42,8 @@ public final class SkillBoostService implements Listener {
     public void register() {
         FileConfiguration cfg = plugin.getConfig();
         enabled = cfg.getBoolean("skills-boost.enabled", true);
-        perTier = cfg.getDouble("skills-boost.percent-per-tier", 0.3);
-        perRebirth = cfg.getDouble("skills-boost.percent-per-rebirth", 0.5);
+        perTier = cfg.getDouble("skills-boost.percent-per-tier", 0.15);
+        perRebirth = cfg.getDouble("skills-boost.percent-per-rebirth", 0.0);
         capPercent = cfg.getDouble("skills-boost.cap-percent", 60.0);
         if (!enabled) {
             plugin.getLogger().info("Bono de XP de skills desactivado en config.yml.");

@@ -42,8 +42,8 @@ public final class JobsBoostService implements Listener {
 
     public void load(FileConfiguration cfg) {
         enabled = cfg.getBoolean("jobs-boost.enabled", true);
-        perTier = cfg.getDouble("jobs-boost.money-per-tier", 0.005);
-        perRebirth = cfg.getDouble("jobs-boost.money-per-rebirth", 0.01);
+        perTier = cfg.getDouble("jobs-boost.money-per-tier", 0.0015);
+        perRebirth = cfg.getDouble("jobs-boost.money-per-rebirth", 0.0);
         cap = cfg.getDouble("jobs-boost.cap", 3.0);
         includeVip = cfg.getBoolean("jobs-boost.include-vip", true);
         boostPoints = cfg.getBoolean("jobs-boost.boost-points", false);

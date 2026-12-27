@@ -21,7 +21,6 @@ import com.drakescraft.rankup.ability.CustomKitItemListener;
 import com.drakescraft.rankup.papi.DrakesRankupExpansion;
 import com.drakescraft.rankup.task.AuraTask;
 import com.drakescraft.rankup.task.RankDecayTask;
-import com.drakescraft.rankup.command.RebirthCommand;
 import com.drakescraft.rankup.protection.ProtectionGate;
 import lombok.Getter;
 import net.milkbowl.vault.economy.Economy;
@@ -83,12 +82,6 @@ public class DrakesRankupPlugin extends JavaPlugin {
         if (getCommand("rankup") != null) {
             getCommand("rankup").setExecutor(cmd);
             getCommand("rankup").setTabCompleter(cmd);
-        }
-
-        RebirthCommand rebirthCmd = new RebirthCommand(this);
-        if (getCommand("rebirth") != null) {
-            getCommand("rebirth").setExecutor(rebirthCmd);
-            getCommand("rebirth").setTabCompleter(rebirthCmd);
         }
 
         AngelCommand angelCmd = new AngelCommand(this);
@@ -155,7 +148,7 @@ public class DrakesRankupPlugin extends JavaPlugin {
             getLogger().info("PlaceholderAPI expansion %drakesrankup_*% registrada.");
         }
 
-        getLogger().info("DrakesRankup v" + getPluginMeta().getVersion() + " habilitado exitosamente. Motor de 50 Rangos Anime, Sistema de Mantención/Decay, GUI de Transformaciones, Ki y Staff Celestial activo.");
+        getLogger().info("DrakesRankup v" + getPluginMeta().getVersion() + " habilitado exitosamente. " + rankManager.getMaxTier() + " rangos activos.");
     }
 
     @Override

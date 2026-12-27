@@ -69,52 +69,82 @@ class DrakesRankupTest {
     }
 
     @Test
-    void testHundredAnimeRanksLoaded() {
-        assertEquals(100, plugin.getRankManager().getAllRanks().size(), "Deben cargarse exactamente 100 rangos");
-
-        for (int i = 1; i <= 100; i++) {
-            Rank rank = plugin.getRankManager().getRankByTier(i);
-            assertNotNull(rank, "El rango de tier " + i + " debe existir");
-            assertEquals(i, rank.getTier());
-            assertNotNull(rank.getDisplayName());
-            assertNotNull(rank.getDivision());
-            assertTrue(rank.getCost() > 0, "El costo debe ser positivo");
-            assertNotNull(rank.getIcon());
+    void thirtyRanksInThreeDivisions() {
+        var rm = plugin.getRankManager();
+        assertEquals(30, rm.getAllRanks().size());
+        assertEquals(30, rm.getMaxTier());
+        double previous = 0;
+        for (int i = 1; i <= 30; i++) {
+            Rank rank = rm.getRankByTier(i);
+            assertNotNull(rank, "tier " + i);
+            assertTrue(rank.getCost() > previous, "cost must grow at tier " + i);
+            assertEquals(i <= 10 || i % 10 == 0, rank.isPermanent(), "permanent at tier " + i);
+            previous = rank.getCost();
         }
+        assertEquals("senku", rm.getRankByTier(1).getId());
+        assertEquals("joyboy", rm.getRankByTier(30).getId());
+    }
 
-        Rank tier100 = plugin.getRankManager().getRankByTier(100);
-        assertNotNull(tier100);
-        assertEquals("zeno_omni_supremo", tier100.getId());
+    /** Hercules, the first VIP: 6 homes, 5 vaults, island radius 72 and no flight. */
+    @Test
+    void noRankBeatsTheFirstVip() {
+        java.util.Set<String> allowed = java.util.Set.of("essentials.hat", "essentials.workbench",
+                "essentials.recipe", "essentials.chat.color");
+        for (Rank rank : plugin.getRankManager().getAllRanks()) {
+            for (String perm : rank.getPermissions()) {
+                java.util.regex.Matcher m = java.util.regex.Pattern
+                        .compile("(.*(?:multiple|vaults|range))\\.(\\d+)").matcher(perm);
+                if (!m.matches()) {
+                    assertTrue(allowed.contains(perm), rank.getId() + " grants " + perm);
+                    continue;
+                }
+                int cap = m.group(1).endsWith("multiple") ? 5 : m.group(1).endsWith("vaults") ? 4
+                        : perm.startsWith("chunkblock") ? 23 : 71;
+                assertTrue(Integer.parseInt(m.group(2)) <= cap, rank.getId() + " grants " + perm);
+            }
+        }
+        assertTrue(com.drakescraft.rankup.manager.RankManager.islandRangeBonus(30) < 8);
+        assertTrue(com.drakescraft.rankup.jobs.JobsBoost.multiplier(30, 0,
+                plugin.getConfig().getDouble("jobs-boost.money-per-tier"), 0, 1, 3) < 1.05);
+    }
 
-        Rank tier1 = plugin.getRankManager().getRankByTier(1);
-        assertEquals("senku", tier1.getId());
-        assertEquals(10000.0, tier1.getCost());
-        assertTrue(tier1.isPermanent(), "Tier 1 de división I debe ser permanente");
+    @Test
+    void rankupAsksForPlaytimeAndMobKills() {
+        PlayerMock player = server.addPlayer("Grinder");
+        Rank last = plugin.getRankManager().getRankByTier(30);
+        assertNotNull(plugin.getRankManager().missingRequirement(player, last));
+        player.setStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE, last.getPlaytimeHours() * 72_000);
+        assertTrue(plugin.getRankManager().missingRequirement(player, last).startsWith("Mob kills"));
+        player.setStatistic(org.bukkit.Statistic.MOB_KILLS, last.getMobKills());
+        assertNull(plugin.getRankManager().missingRequirement(player, last));
+        assertNull(plugin.getRankManager().missingRequirement(server.addPlayer("New"), plugin.getRankManager().getRankByTier(1)));
+    }
 
-        Rank tier10 = plugin.getRankManager().getRankByTier(10);
-        assertTrue(tier10.isPermanent(), "Tier 10 (ancla división I) debe ser permanente");
+    @Test
+    void ranksNeverGrantFlight() {
+        PlayerMock player = server.addPlayer("Flyer");
+        plugin.getRankManager().setPlayerTier(player.getUniqueId(), 30);
+        plugin.getRankManager().getPlayerSettings(player.getUniqueId()).setActiveTransformation("GOMU_GOMU");
+        player.teleport(server.addSimpleWorld("bskyblock_world").getSpawnLocation());
 
-        Rank tier11 = plugin.getRankManager().getRankByTier(11);
-        assertEquals("genin", tier11.getId());
-        assertFalse(tier11.isPermanent(), "Tier 11 intermedio debe ser temporal");
+        // Double jump: the push takes the toggle, the player never ends up flying.
+        player.setAllowFlight(true);
+        var first = new org.bukkit.event.player.PlayerToggleFlightEvent(player, true);
+        server.getPluginManager().callEvent(first);
+        assertTrue(first.isCancelled());
+        assertFalse(player.getAllowFlight());
 
-        Rank tier20 = plugin.getRankManager().getRankByTier(20);
-        assertTrue(tier20.isPermanent(), "Tier 20 (ancla división II) debe ser permanente");
+        // On cooldown it is refused as well.
+        player.setAllowFlight(true);
+        var second = new org.bukkit.event.player.PlayerToggleFlightEvent(player, true);
+        server.getPluginManager().callEvent(second);
+        assertTrue(second.isCancelled());
+        assertFalse(player.getAllowFlight());
 
-        Rank tier30 = plugin.getRankManager().getRankByTier(30);
-        assertTrue(tier30.isPermanent(), "Tier 30 (ancla división III) debe ser permanente");
-
-        Rank tier40 = plugin.getRankManager().getRankByTier(40);
-        assertTrue(tier40.isPermanent(), "Tier 40 (ancla división IV) debe ser permanente");
-
-        Rank tier46 = plugin.getRankManager().getRankByTier(46);
-        assertEquals("ultrainstinto", tier46.getId());
-        assertFalse(tier46.isPermanent(), "Tier 46 Ultra Instinto debe requerir mantención");
-        assertTrue(tier46.getMaintenanceCost() > 0, "El costo de mantención debe ser positivo");
-
-        Rank tier50 = plugin.getRankManager().getRankByTier(50);
-        assertEquals("kamisama", tier50.getId());
-        assertTrue(tier50.isPermanent(), "Tier 50 Rey / Deidad Suprema debe ser permanente");
+        // And a leftover allowFlight does not follow the player into Classic.
+        player.setAllowFlight(true);
+        player.teleport(server.addSimpleWorld("clasico").getSpawnLocation());
+        assertFalse(player.getAllowFlight());
     }
 
     @Test
@@ -125,8 +155,7 @@ class DrakesRankupTest {
         assertEquals(10, plugin.getRankManager().getLastCheckpointTier(10));
         assertEquals(10, plugin.getRankManager().getLastCheckpointTier(18));
         assertEquals(20, plugin.getRankManager().getLastCheckpointTier(25));
-        assertEquals(30, plugin.getRankManager().getLastCheckpointTier(36));
-        assertEquals(40, plugin.getRankManager().getLastCheckpointTier(46));
+        assertEquals(5, plugin.getRankManager().getLastCheckpointTier(5));
 
         // Rango permanente no sufre decay
         plugin.getRankManager().setPlayerTier(player.getUniqueId(), 10);
@@ -134,10 +163,10 @@ class DrakesRankupTest {
         assertFalse(plugin.getRankManager().checkDecay(player.getUniqueId(), false));
         assertEquals(10, plugin.getRankManager().getPlayerTier(player.getUniqueId()));
 
-        // Rango temporal Tier 46 (Ultra Instinto)
-        plugin.getRankManager().setPlayerTier(player.getUniqueId(), 46);
-        assertEquals(46, plugin.getRankManager().getPlayerTier(player.getUniqueId()));
-        assertFalse(plugin.getRankManager().isRankPermanent(46));
+        // Rango temporal Tier 26
+        plugin.getRankManager().setPlayerTier(player.getUniqueId(), 26);
+        assertEquals(26, plugin.getRankManager().getPlayerTier(player.getUniqueId()));
+        assertFalse(plugin.getRankManager().isRankPermanent(26));
 
         long expiry = plugin.getRankManager().getMaintenanceExpiry(player.getUniqueId());
         assertTrue(expiry > System.currentTimeMillis());
@@ -145,7 +174,7 @@ class DrakesRankupTest {
 
         // Sin expirar, checkDecay retorna false y no degrada
         assertFalse(plugin.getRankManager().checkDecay(player.getUniqueId(), false));
-        assertEquals(46, plugin.getRankManager().getPlayerTier(player.getUniqueId()));
+        assertEquals(26, plugin.getRankManager().getPlayerTier(player.getUniqueId()));
 
         // Simular expiración pasando 15 días en el pasado
         plugin.getRankManager().resetMaintenance(player.getUniqueId());
@@ -172,7 +201,7 @@ class DrakesRankupTest {
         org.bukkit.inventory.ItemStack slot45 = player.getOpenInventory().getTopInventory().getItem(45);
         assertNotNull(slot45);
         assertTrue(slot45.hasItemMeta());
-        assertTrue(slot45.getItemMeta().getDisplayName().contains("Núcleo de Estabilidad") || slot45.getItemMeta().getDisplayName().contains("Rango"));
+        assertTrue(slot45.getItemMeta().getDisplayName().contains("Rank Stability"));
 
         // Slot 47: Menú de Transformaciones
         org.bukkit.inventory.ItemStack slot47 = player.getOpenInventory().getTopInventory().getItem(47);
@@ -194,8 +223,8 @@ class DrakesRankupTest {
         assertFalse(staff.isInvulnerable());
 
         assertEquals(0, plugin.getRankManager().getPlayerTier(staff.getUniqueId()));
-        assertTrue(plugin.getStaffManager().setTestTier(staff, 46));
-        assertEquals(46, plugin.getRankManager().getPlayerTier(staff.getUniqueId()));
+        assertTrue(plugin.getStaffManager().setTestTier(staff, 26));
+        assertEquals(26, plugin.getRankManager().getPlayerTier(staff.getUniqueId()));
 
         assertTrue(plugin.getStaffManager().resetTestTier(staff));
         assertEquals(0, plugin.getRankManager().getPlayerTier(staff.getUniqueId()));
@@ -204,19 +233,19 @@ class DrakesRankupTest {
     @Test
     void testTransformationSelectionAndMenu() {
         PlayerMock player = server.addPlayer("Vegeta");
-        plugin.getRankManager().setPlayerTier(player.getUniqueId(), 47);
+        plugin.getRankManager().setPlayerTier(player.getUniqueId(), 30);
 
         PlayerSettings settings = plugin.getRankManager().getPlayerSettings(player.getUniqueId());
         assertNull(settings.getActiveTransformation());
         assertTrue(settings.isKiFlightEnabled());
 
-        settings.setActiveTransformation("ULTRA_EGO");
-        assertEquals("ULTRA_EGO", settings.getActiveTransformation());
+        settings.setActiveTransformation("GOMU_GOMU");
+        assertEquals("GOMU_GOMU", settings.getActiveTransformation());
 
         TransformationMenu menu = new TransformationMenu(plugin, player);
         assertDoesNotThrow(menu::open);
         assertNotNull(player.getOpenInventory().getTopInventory());
-        assertEquals(54, player.getOpenInventory().getTopInventory().getSize());
+        assertEquals(27, player.getOpenInventory().getTopInventory().getSize());
     }
 
     @Test
@@ -230,8 +259,13 @@ class DrakesRankupTest {
         assertFalse(plugin.getKitManager().claimKit(player));
         assertFalse(plugin.getKitManager().canClaim(player.getUniqueId(), 1));
 
-        assertTrue(player.getInventory().contains(org.bukkit.Material.DIAMOND_PICKAXE));
+        assertTrue(player.getInventory().contains(org.bukkit.Material.IRON_PICKAXE));
         assertTrue(player.getInventory().contains(org.bukkit.Material.IRON_SWORD));
+
+        // Reaching the next division unlocks exactly one more kit.
+        plugin.getRankManager().setPlayerTier(player.getUniqueId(), 11);
+        assertTrue(plugin.getKitManager().claimKit(player));
+        assertFalse(plugin.getKitManager().claimKit(player));
     }
 
     @Test
@@ -247,7 +281,7 @@ class DrakesRankupTest {
         // Classic world blocked
         assertFalse(plugin.isWorldAllowed(classicWorld), "El mundo 'clasico' debe estar bloqueado");
         assertNotNull(plugin.getWorldBlockedMessage());
-        assertTrue(plugin.getWorldBlockedMessage().contains("exclusivo de las modalidades custom"));
+        assertTrue(plugin.getWorldBlockedMessage().contains("exclusive to custom modes"));
 
         // Player in clasico cannot process rankup or maintenance
         PlayerMock classicPlayer = server.addPlayer("ClassicWarrior");
