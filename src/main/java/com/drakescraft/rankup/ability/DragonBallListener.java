@@ -151,7 +151,7 @@ public class DragonBallListener implements Listener {
             BukkitTask task = chargingTasks.remove(uuid);
             if (task != null) {
                 task.cancel();
-                player.sendActionBar(Component.text("§7Concentración de Ki interrumpida."));
+                player.sendActionBar(Component.text("§7Ki charge interrupted."));
             }
             return;
         }
@@ -204,7 +204,7 @@ public class DragonBallListener implements Listener {
         long nextReady = cooldowns.getOrDefault(uuid, 0L);
         if (now < nextReady) {
             long remaining = Math.max(1, (nextReady - now) / 1000L);
-            player.sendActionBar(Component.text("§c⏳ Ki en reposo: §e" + remaining + "s"));
+            player.sendActionBar(Component.text("§c⏳ Ki resting: §e" + remaining + "s"));
             return;
         }
 
@@ -300,8 +300,8 @@ public class DragonBallListener implements Listener {
             player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 6000, 1));
             player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 6000, 1));
             player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 6000, 0));
-            player.sendTitle("§e§lSUPER SAIYAJIN 2", "§6¡Arcos de bio-electricidad y fuerza colosal!", 5, 50, 10);
-            player.sendActionBar(Component.text("§e⚡ ¡SSJ2 ACTIVO! Arcos de bio-electricidad, Fuerza II & Velocidad II por 5 minutos"));
+            player.sendTitle("§e§lSUPER SAIYAJIN 2", "§6Arcs of bio-electricity and colossal strength!", 5, 50, 10);
+            player.sendActionBar(Component.text("§e⚡ SSJ2 ACTIVE! Bio-electric arcs, Strength II & Speed II for 5 minutes"));
 
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
                 activeSSJ2.remove(uuid);
@@ -310,7 +310,7 @@ public class DragonBallListener implements Listener {
                     player.removePotionEffect(PotionEffectType.SPEED);
                     player.removePotionEffect(PotionEffectType.JUMP_BOOST);
                     player.removePotionEffect(PotionEffectType.RESISTANCE);
-                    player.sendMessage("§e[Rankup] El estado de Super Saiyajin 2 ha concluido.");
+                    player.sendMessage("§e[Rankup] Super Saiyan 2 has ended.");
                 }
             }, 6000L);
 
@@ -318,8 +318,8 @@ public class DragonBallListener implements Listener {
             activeMUI.put(uuid, now + 60000L); // 60 seconds
             playMuiActivationFx(player);
             startMuiAura(player);
-            player.sendTitle("§f§lDOCTRINA EGOÍSTA", "§7Ultra Instinto §f· §bel cuerpo se mueve solo", 5, 50, 15);
-            player.sendActionBar(Component.text("§f⚡ ¡EVASIÓN TOTAL ACTIVADA POR 60 SEGUNDOS!"));
+            player.sendTitle("§f§lAUTONOMOUS ULTRA INSTINCT", "§7Ultra Instinct §f· §bthe body moves on its own", 5, 50, 15);
+            player.sendActionBar(Component.text("§f⚡ TOTAL EVASION ACTIVE FOR 60 SECONDS!"));
 
             List<Long> history = muiUsageHistory.computeIfAbsent(uuid, k -> new ArrayList<>());
             history.removeIf(t -> now - t > 120_000L);
@@ -333,7 +333,7 @@ public class DragonBallListener implements Listener {
                     if (willFatigue) {
                         applyMuiFatigue(player);
                     } else {
-                        player.sendMessage("§7[Rankup] El estado de Ultra Instinto ha concluido.");
+                        player.sendMessage("§7[Rankup] Ultra Instinct has ended.");
                         playMuiEndFx(player);
                     }
                 }
@@ -342,33 +342,33 @@ public class DragonBallListener implements Listener {
         } else if (type.equals("ULTRA_EGO")) {
             activeUltraEgo.put(uuid, now + 300000L); // 5 minutes
             playAwakeningBurst(player, Color.fromRGB(160,60,220), Color.fromRGB(90,20,140), Particle.WITCH, Sound.ENTITY_ELDER_GUARDIAN_CURSE);
-            player.sendTitle("§5§lMEGA INSTINTO (ULTRA EGO)", "§dEl daño recibido aumenta tu poder de destrucción", 5, 40, 5);
-            player.sendActionBar(Component.text("§5⚡ ¡AURA HAKAI ACTIVA POR 5 MINUTOS!"));
+            player.sendTitle("§5§lMEGA INSTINTO (ULTRA EGO)", "§dDamage taken increases your destructive power", 5, 40, 5);
+            player.sendActionBar(Component.text("§5⚡ HAKAI AURA ACTIVE FOR 5 MINUTES!"));
 
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
                 activeUltraEgo.remove(uuid);
                 if (player.isOnline()) {
-                    player.sendMessage("§5[Rankup] El Mega Instinto se ha disipado.");
+                    player.sendMessage("§5[Rankup] Ultra Ego has faded.");
                 }
             }, 6000L);
 
         } else if (type.equals("GOHAN_BEAST")) {
             activeGohanBeast.put(uuid, now + 300000L); // 5 minutes
             playAwakeningBurst(player, Color.fromRGB(245,245,255), Color.fromRGB(230,70,160), Particle.ELECTRIC_SPARK, Sound.ENTITY_RAVAGER_ROAR);
-            player.sendTitle("§d§lGOHAN BESTIA (BEAST)", "§f¡Furia desatada! Explosión crítica al máximo", 5, 40, 5);
-            player.sendActionBar(Component.text("§d⚡ ¡EXPLOSIÓN CRÍTICA +75% ACTIVADA POR 5 MINUTOS!"));
+            player.sendTitle("§d§lGOHAN BESTIA (BEAST)", "§fFury unleashed! Critical power at maximum", 5, 40, 5);
+            player.sendActionBar(Component.text("§d⚡ +75% CRITICAL BURST ACTIVE FOR 5 MINUTES!"));
 
             // Negative side effect: severe metabolic hunger burn
             try {
                 player.setFoodLevel(Math.max(2, player.getFoodLevel() - 8));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.HUNGER, 200, 1));
             } catch (Exception ignored) {}
-            player.sendMessage("§c[Gohan Beast] §7El esfuerzo bestial ha consumido tu energía vital (Hambre aumentada).");
+            player.sendMessage("§c[Gohan Beast] §7The effort has drained your energy (more hunger).");
 
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
                 activeGohanBeast.remove(uuid);
                 if (player.isOnline()) {
-                    player.sendMessage("§d[Rankup] La forma Bestia de Gohan ha concluido.");
+                    player.sendMessage("§d[Rankup] Gohan's Beast form has ended.");
                 }
             }, 400L);
 
@@ -377,8 +377,8 @@ public class DragonBallListener implements Listener {
             playAwakeningBurst(player, Color.fromRGB(120,230,80), Color.fromRGB(60,150,40), Particle.HAPPY_VILLAGER, Sound.ENTITY_WARDEN_ROAR);
             player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 6000, 1)); // Fuerza II (berserker equilibrado)
             player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 6000, 1)); // Resistance II
-            player.sendTitle("§a§lBROLY BERSERKER (LSSJ)", "§2Furia destructiva incontrolable", 5, 40, 5);
-            player.sendActionBar(Component.text("§a⚡ ¡FUERZA III & RESISTENCIA II ACTIVAS!"));
+            player.sendTitle("§a§lBROLY BERSERKER (LSSJ)", "§2Uncontrollable destructive fury", 5, 40, 5);
+            player.sendActionBar(Component.text("§a⚡ STRENGTH III & RESISTANCE II ACTIVE!"));
 
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
                 activeBroly.remove(uuid);
@@ -389,7 +389,7 @@ public class DragonBallListener implements Listener {
                     player.removePotionEffect(PotionEffectType.RESISTANCE);
                     // Negative side effect: Slowness post-rage
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 120, 0));
-                    player.sendMessage("§c[Broly LSSJ] §7La cólera berserker se disipa: sufres agotamiento muscular (Lentitud).");
+                    player.sendMessage("§c[Broly LSSJ] §7The berserker rage fades: your muscles are exhausted (Slowness).");
                 }
             }, 400L);
 
@@ -399,8 +399,8 @@ public class DragonBallListener implements Listener {
             player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 6000, 1));
             player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 6000, 1));
             player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 6000, 0)); // Resistencia I: temple divino
-            player.sendTitle("§9§lSUPER SAIYAJIN BLUE", "§bFuerza, velocidad y temple de los dioses", 5, 40, 5);
-            player.sendActionBar(Component.text("§9⚡ ¡Fuerza I · Velocidad II · Resistencia I por 20s!"));
+            player.sendTitle("§9§lSUPER SAIYAJIN BLUE", "§bStrength, speed and calm of the gods", 5, 40, 5);
+            player.sendActionBar(Component.text("§9⚡ Strength I · Speed II · Resistance I for 20s!"));
 
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
                 activeSSJBlue.remove(uuid);
@@ -409,7 +409,7 @@ public class DragonBallListener implements Listener {
                     player.removePotionEffect(PotionEffectType.SPEED);
                     player.removePotionEffect(PotionEffectType.RESISTANCE);
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 80, 0)); // coste: ki agotado
-                    player.sendMessage("§9[Rankup] El Super Saiyajin Blue se disipa: ki agotado (Lentitud).");
+                    player.sendMessage("§9[Rankup] Super Saiyan Blue fades: ki depleted (Slowness).");
                 }
             }, 400L);
 
@@ -419,8 +419,8 @@ public class DragonBallListener implements Listener {
             player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 6000, 1));
             player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 6000, 0));
             player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 6000, 1));
-            player.sendTitle("§c§lSUPER SAIYAJIN GOD", "§eKi divino de sanación y gracia", 5, 40, 5);
-            player.sendActionBar(Component.text("§c⚡ ¡Regeneración II · Absorción · Velocidad por 35s!"));
+            player.sendTitle("§c§lSUPER SAIYAJIN GOD", "§eDivine ki of healing and grace", 5, 40, 5);
+            player.sendActionBar(Component.text("§c⚡ Regeneration II · Absorption · Speed for 35s!"));
 
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
                 activeSSJGod.remove(uuid);
@@ -428,7 +428,7 @@ public class DragonBallListener implements Listener {
                     player.removePotionEffect(PotionEffectType.REGENERATION);
                     player.removePotionEffect(PotionEffectType.SPEED);
                     player.removePotionEffect(PotionEffectType.ABSORPTION);
-                    player.sendMessage("§c[Rankup] El ki divino del Super Saiyajin God se ha disipado.");
+                    player.sendMessage("§c[Rankup] The divine ki of Super Saiyan God has faded.");
                 }
             }, 700L);
         } else if (type.equals("KAIOKEN")) {
@@ -437,8 +437,8 @@ public class DragonBallListener implements Listener {
             player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 6000, 2));
             player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 6000, 1));
             player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 6000, 1));
-            player.sendTitle("§c§l¡KAIO-KEN AUMENTADO!", "§4Multiplicador de poder divino x20", 5, 45, 10);
-            player.sendActionBar(Component.text("§c⚡ ¡KAIO-KEN ACTIVO! Velocidad III · Fuerza II · Vuelo libre (35s)"));
+            player.sendTitle("§c§lKAIO-KEN!", "§4Divine power multiplier x20", 5, 45, 10);
+            player.sendActionBar(Component.text("§c⚡ KAIO-KEN ACTIVE! Speed III · Strength II · Free flight (35s)"));
 
             // Drenaje gradual de vitalidad por sobreesfuerzo cardiaco
             new BukkitRunnable() {
@@ -472,7 +472,7 @@ public class DragonBallListener implements Listener {
                     player.removePotionEffect(PotionEffectType.STRENGTH);
                     player.removePotionEffect(PotionEffectType.JUMP_BOOST);
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 0));
-                    player.sendMessage("§c[Rankup] El Kaio-ken concluye: tus fibras musculares descansan.");
+                    player.sendMessage("§c[Rankup] Kaio-ken ends: your muscles can rest.");
                 }
             }, 700L);
         }
@@ -496,8 +496,8 @@ public class DragonBallListener implements Listener {
         player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 2)); // Level III for 5s
         player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 50, 0)); // 2.5s
 
-        player.sendTitle("§c§l¡EL CUERPO PASÓ FACTURA!", "§eEl límite divino desgarró tus músculos", 10, 60, 15);
-        player.sendMessage("§c§l¡EL CUERPO HA PASADO FACTURA! §7El desgaste del Ultra Instinto supera el límite de un mortal.");
+        player.sendTitle("§c§lYOUR BODY PAID THE PRICE!", "§eThe divine limit tore your muscles", 10, 60, 15);
+        player.sendMessage("§c§lYOUR BODY PAID THE PRICE! §7Ultra Instinct is more than a mortal can bear.");
     }
 
     // ==========================================
@@ -527,7 +527,7 @@ public class DragonBallListener implements Listener {
         long ready = spiritSwordCooldown.getOrDefault(uuid, 0L);
         if (now < ready) {
             long rem = Math.max(1, (ready - now) / 1000L);
-            player.sendActionBar(Component.text("§c⏳ Espada de Luz en recarga: §e" + rem + "s"));
+            player.sendActionBar(Component.text("§c⏳ Sword of Light on cooldown: §e" + rem + "s"));
             return;
         }
 
@@ -564,7 +564,7 @@ public class DragonBallListener implements Listener {
             }
         }
 
-        player.sendActionBar(Component.text("§e⚡ ¡ESPADA DE HAZ DE LUZ DE VEGETTO! §7(Perforación colosal)"));
+        player.sendActionBar(Component.text("§e⚡ VEGITO'S SWORD OF LIGHT! §7(Colossal piercing)"));
     }
 
     // ==========================================
@@ -597,7 +597,7 @@ public class DragonBallListener implements Listener {
         long ready = hakaiCooldown.getOrDefault(uuid, 0L);
         if (now < ready) {
             long rem = Math.max(1, (ready - now) / 1000L);
-            player.sendActionBar(Component.text("§c⏳ Hakai en recarga: §5" + rem + "s"));
+            player.sendActionBar(Component.text("§c⏳ Hakai on cooldown: §5" + rem + "s"));
             return;
         }
 
@@ -637,7 +637,7 @@ public class DragonBallListener implements Listener {
                             victim.damage(14.0, player);
                             victim.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 80, 0));
                             victim.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 80, 1));
-                            victim.sendMessage("§5§l¡HAKAI! §7Has sido alcanzado por la energia destructora de un Dios.");
+                            victim.sendMessage("§5§lHAKAI! §7You were hit by the destructive energy of a God.");
                         } else {
                             // Mobs y jefes: Desintegracion colosal
                             entity.damage(50.0, player);
@@ -647,8 +647,8 @@ public class DragonBallListener implements Listener {
             }
         }
 
-        player.sendTitle("§5§l¡HAKAI!", "§dEnergia de la Destruccion desatada", 0, 25, 10);
-        player.sendActionBar(Component.text("§5⚡ ¡HAKAI DEPREDADOR DESATADO! §7(Recarga: 35s)"));
+        player.sendTitle("§5§lHAKAI!", "§dEnergy of Destruction unleashed", 0, 25, 10);
+        player.sendActionBar(Component.text("§5⚡ PREDATORY HAKAI UNLEASHED! §7(Cooldown: 35s)"));
     }
 
     // ==========================================
@@ -679,7 +679,7 @@ public class DragonBallListener implements Listener {
         long ready = zenoEraseCooldown.getOrDefault(uuid, 0L);
         if (now < ready) {
             long rem = Math.max(1, (ready - now) / 1000L);
-            player.sendActionBar(Component.text("§c⏳ Borrado Universal en enfriamiento: §e" + rem + "s"));
+            player.sendActionBar(Component.text("§c⏳ Universal Erase on cooldown: §e" + rem + "s"));
             return;
         }
 
@@ -708,8 +708,8 @@ public class DragonBallListener implements Listener {
             }
         }
 
-        player.sendTitle("§b§l¡BORRADO OMNI-UNIVERSAL!", "§f" + erased + " entidades hostiles desvanecidas de la existencia", 5, 40, 15);
-        player.sendActionBar(Component.text("§b⚡ ¡BORRADO DE ZENO-SAMA! §e" + erased + " mobs erradicados §7(Recarga: 90s)"));
+        player.sendTitle("§b§lOMNI-UNIVERSAL ERASE!", "§f" + erased + " hostile entities erased from existence", 5, 40, 15);
+        player.sendActionBar(Component.text("§b⚡ ZENO-SAMA'S ERASE! §e" + erased + " mobs erased §7(Cooldown: 90s)"));
     }
 
     // ==========================================
@@ -757,7 +757,7 @@ public class DragonBallListener implements Listener {
         if (now < ready) {
             long remMs = ready - now;
             double remSec = remMs / 1000.0;
-            player.sendActionBar(Component.text(String.format("§c⏳ Super Impulso en enfriamiento: §e%.1fs", remSec)));
+            player.sendActionBar(Component.text(String.format("§c⏳ Super Dash on cooldown: §e%.1fs", remSec)));
             return;
         }
 
@@ -793,8 +793,8 @@ public class DragonBallListener implements Listener {
             loc.getWorld().playSound(loc, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 1.8f);
         } catch (Exception ignored) {}
 
-        player.sendTitle("§b§l¡SUPER IMPULSO SÓNICO!", "§ePropulsión aérea a 100 bloques", 5, 25, 10);
-        player.sendActionBar(Component.text(String.format("§b⚡ ¡SUPER IMPULSO SÓNICO! §7(Enfriamiento: §e%.1fs§7)", cdMillis / 1000.0)));
+        player.sendTitle("§b§lSONIC SUPER DASH!", "§eAerial thrust of 100 blocks", 5, 25, 10);
+        player.sendActionBar(Component.text(String.format("§b⚡ SONIC SUPER DASH! §7(Cooldown: §e%.1fs§7)", cdMillis / 1000.0)));
 
         // Conceder aprox 10 segundos de vuelo controlado aerodinámico y propulsión sónica
         player.setAllowFlight(true);
@@ -828,7 +828,7 @@ public class DragonBallListener implements Listener {
                         if (!plugin.hasExternalFlight(player) && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
                             player.setFlying(false);
                             player.setAllowFlight(false);
-                            player.sendMessage("§e[Impulso Sónico] §7Propulsión sónica finalizada. Vuelo normal restaurado.");
+                            player.sendMessage("§e[Sonic Dash] §7Sonic thrust finished. Normal flight restored.");
                         }
                     }
                 }
@@ -1267,7 +1267,7 @@ public class DragonBallListener implements Listener {
         try {
             Location loc = player.getLocation();
             var w = player.getWorld();
-            player.sendTitle("§7§lEl instinto se apaga", "§8tu cuerpo vuelve a ser tuyo", 5, 35, 15);
+            player.sendTitle("§7§lInstinct fades", "§8your body is yours again", 5, 35, 15);
             // cristales que revientan hacia afuera y caen, aura que colapsa, ceniza y grietas de sonido
             burstShards(loc, 18, true);
             w.spawnParticle(Particle.BLOCK, loc.clone().add(0, 0.9, 0), 70, 0.5, 0.9, 0.5, 0.15, Material.WHITE_STAINED_GLASS.createBlockData());
@@ -1373,7 +1373,7 @@ public class DragonBallListener implements Listener {
             w.spawnParticle(Particle.FIREWORK, from.clone().add(0, 1.0, 0), 15, 0.2, 0.3, 0.2, 0.05);
             w.playSound(from, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.8f);
             w.playSound(from, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.7f, 1.9f);
-            player.sendActionBar(Component.text("§f⚡ ¡ESQUIVE INSTINTIVO! §7(Doctrina Egoísta)"));
+            player.sendActionBar(Component.text("§f⚡ INSTINCTIVE DODGE! §7(Autonomous Ultra Instinct)"));
         } catch (Exception ignored) {}
     }
 
@@ -1446,7 +1446,7 @@ public class DragonBallListener implements Listener {
                     if (player.isOnline() && !plugin.hasExternalFlight(player) && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
                         player.setFlying(false);
                         player.setAllowFlight(false);
-                        player.sendMessage("§e[Vuelo Saiyajin] §7Tu impulso de vuelo por transformación ha expirado (Inmunidad a caídas: 8s).");
+                        player.sendMessage("§e[Saiyan Flight] §7Your transformation flight has expired (no fall damage for 8s).");
                     }
                 }
             }

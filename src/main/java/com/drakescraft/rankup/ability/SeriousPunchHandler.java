@@ -128,7 +128,7 @@ public class SeriousPunchHandler implements Listener {
         long remaining = getCooldownRemainingMs(player);
         if (remaining > 0) {
             long sec = (remaining + 999L) / 1000L;
-            player.sendActionBar(Component.text("§c⏳ Golpe Serio en recarga: §e" + sec + "s"));
+            player.sendActionBar(Component.text("§c⏳ Serious Punch on cooldown: §e" + sec + "s"));
             return;
         }
 
@@ -159,8 +159,8 @@ public class SeriousPunchHandler implements Listener {
             world.playSound(origin, Sound.ENTITY_WARDEN_SONIC_BOOM, 2.0f, 0.8f);
             world.playSound(origin, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.8f, 0.7f);
 
-            player.sendTitle("§c§l¡GOLPE SERIO!", "§fPUÑO DE LA MUERTE §8(ᴅᴇᴀᴛʜ ᴘᴜɴᴄʜ)", 5, 40, 10);
-            player.sendActionBar(Component.text("§c💥 ¡GOLPE SERIO! §7Onda de choque supersónica desplegada."));
+            player.sendTitle("§c§lSERIOUS PUNCH!", "§fDEATH PUNCH", 5, 40, 10);
+            player.sendActionBar(Component.text("§c💥 SERIOUS PUNCH! §7Supersonic shockwave released."));
 
             // Lista de bloques que serán destruidos
             List<BlockState> candidateBlocks = new ArrayList<>();
@@ -239,7 +239,7 @@ public class SeriousPunchHandler implements Listener {
                                 targetPlayer.getInventory().getItemInOffHand().getType() == Material.SHIELD) {
                                 targetPlayer.setCooldown(Material.SHIELD, 160); // 8s de desactivación total de escudo
                                 targetPlayer.playSound(targetPlayer.getLocation(), Sound.ITEM_SHIELD_BREAK, 2.0f, 0.8f);
-                                targetPlayer.sendActionBar(Component.text("§c🛡️ ¡ESCUDO DESTROZADO POR EL GOLPE SERIO!"));
+                                targetPlayer.sendActionBar(Component.text("§c🛡️ SHIELD SHATTERED BY THE SERIOUS PUNCH!"));
                             }
                         }
 
@@ -277,8 +277,8 @@ public class SeriousPunchHandler implements Listener {
                         } catch (Exception ignored) {}
 
                         if (living instanceof Player targetPlayer) {
-                            targetPlayer.sendTitle("§c§l💥 ¡GOLPE SERIO!", "§fRecibiste la onda de choque de Saitama", 5, 35, 10);
-                            targetPlayer.sendActionBar(Component.text("§c💥 ¡GOLPE SERIO! Onda de choque devastó tus defensas."));
+                            targetPlayer.sendTitle("§c§l💥 SERIOUS PUNCH!", "§fYou were hit by Saitama's shockwave", 5, 35, 10);
+                            targetPlayer.sendActionBar(Component.text("§c💥 SERIOUS PUNCH! The shockwave broke your defenses."));
                         }
                     }
                 }
@@ -296,7 +296,7 @@ public class SeriousPunchHandler implements Listener {
             // Evaluar Umbral Telúrico (400 bloques)
             if (totalBlocks <= PERMANENT_CRATER_THRESHOLD) {
                 // MODO REGENERACIÓN: Se restaura progresivamente tras 12 segundos
-                player.sendActionBar(Component.text("§e[Saitama] §7Cráter telúrico (" + totalBlocks + " bloques) en fase de regeneración temporal."));
+                player.sendActionBar(Component.text("§e[Saitama] §7Crater (" + totalBlocks + " blocks) will regenerate shortly."));
 
                 // Ordenar de abajo hacia arriba para que la montaña se reconstruya con naturalidad
                 candidateBlocks.sort(Comparator.comparingInt(BlockState::getY));
@@ -341,8 +341,8 @@ public class SeriousPunchHandler implements Listener {
             } else {
                 // MODO CRÁTER PERMANENTE
                 world.playSound(origin, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 2.0f, 0.5f);
-                player.sendTitle("§c§l💥 ¡CRÁTER PERMANENTE!", "§e" + totalBlocks + " bloques devastados · Se queda así nomás", 10, 60, 20);
-                Bukkit.broadcast(Component.text("§6[Rankup] §c¡El Golpe Serio de §e" + player.getName() + " §cha alterado permanentemente la geografía! §7(" + totalBlocks + " bloques destruidos)"));
+                player.sendTitle("§c§l💥 PERMANENT CRATER!", "§e" + totalBlocks + " blocks destroyed · It stays like this", 10, 60, 20);
+                Bukkit.broadcast(Component.text("§6[Rankup] §cThe Serious Punch of §e" + player.getName() + " §chas permanently changed the landscape! §7(" + totalBlocks + " blocks destroyed)"));
             }
         } finally {
             executingPunches.remove(uuid);

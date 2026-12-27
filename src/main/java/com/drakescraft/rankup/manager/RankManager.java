@@ -70,7 +70,7 @@ public class RankManager {
             for (String key : sec.getKeys(false)) {
                 int tier = sec.getInt(key + ".tier");
                 String displayName = sec.getString(key + ".display-name", key);
-                String division = sec.getString(key + ".division", "División Desconocida");
+                String division = sec.getString(key + ".division", "Unknown Division");
                 double cost = sec.getDouble(key + ".cost", 0.0);
                 String matName = sec.getString(key + ".icon", "STONE");
                 Material mat = Material.matchMaterial(matName);
@@ -316,7 +316,7 @@ public class RankManager {
             }
             EconomyResponse r = eco.withdrawPlayer(player, delMonedero);
             if (!r.transactionSuccess()) {
-                player.sendMessage(ChatColor.RED + "Error procesando el cobro en Vault: " + r.errorMessage);
+                player.sendMessage(ChatColor.RED + "Error processing the Vault payment: " + r.errorMessage);
                 return false;
             }
         }
@@ -329,7 +329,7 @@ public class RankManager {
             }
             savePlayerData();
             plugin.getLogger().info("[Bolsa] " + player.getName() + " pago " + MONEY_FORMAT.format(delBolsa)
-                    + " de la bolsa y " + MONEY_FORMAT.format(delMonedero) + " del monedero.");
+                    + " from the pouch and " + MONEY_FORMAT.format(delMonedero) + " from the wallet.");
         }
         return true;
     }
@@ -392,11 +392,11 @@ public class RankManager {
         UUID uuid = player.getUniqueId();
         Rank current = getPlayerRank(uuid);
         if (current == null || current.getTier() <= 0) {
-            player.sendMessage("§cNo tienes un rango activo que requiera mantención.");
+            player.sendMessage("§cYou do not have an active rank that needs renewal.");
             return false;
         }
         if (current.isPermanent()) {
-            player.sendMessage("§aTu rango §b" + current.getDisplayName() + " §aes permanente (Ancla de División) y no requiere mantención.");
+            player.sendMessage("§aYour rank §b" + current.getDisplayName() + " §ais permanent (Division Anchor) and needs no renewal.");
             return false;
         }
 
@@ -406,13 +406,13 @@ public class RankManager {
             double balance = eco.getBalance(player);
             if (balance < fee) {
                 double missing = fee - balance;
-                player.sendMessage("§cNo tienes fondos suficientes para alimentar tu Núcleo de Resonancia. Te faltan §e$" + MONEY_FORMAT.format(missing) + " Dragmas§c.");
+                player.sendMessage("§cYou cannot afford to renew your Resonance Core. You are missing §e$" + MONEY_FORMAT.format(missing) + " Dragmas§c.");
                 return false;
             }
 
             EconomyResponse resp = eco.withdrawPlayer(player, fee);
             if (!resp.transactionSuccess()) {
-                player.sendMessage("§cError procesando el pago en Vault: " + resp.errorMessage);
+                player.sendMessage("§cError processing the Vault payment: " + resp.errorMessage);
                 return false;
             }
         }
@@ -434,10 +434,10 @@ public class RankManager {
         long hours = (remainingMs % 86400000L) / 3600000L;
 
         player.sendMessage("§8§m--------------------------------------------------");
-        player.sendMessage(" §6&l🏺 NÚCLEO DE RESONANCIA ALIMENTADO");
-        player.sendMessage(" §7Has renovado la mantención de tu rango §b" + current.getDisplayName() + "§7.");
-        player.sendMessage(" §7Tiempo de estabilidad restante: §a" + days + " días y " + hours + " horas§7.");
-        player.sendMessage(" §7Costo abonado: §6$" + MONEY_FORMAT.format(fee) + " Dragmas§7.");
+        player.sendMessage(" §6&l🏺 RESONANCE CORE RENEWED");
+        player.sendMessage(" §7You renewed your rank §b" + current.getDisplayName() + "§7.");
+        player.sendMessage(" §7Stability time left: §a" + days + " days and " + hours + " horas§7.");
+        player.sendMessage(" §7Paid: §6$" + MONEY_FORMAT.format(fee) + " Dragmas§7.");
         player.sendMessage("§8§m--------------------------------------------------");
 
         try {
@@ -497,13 +497,13 @@ public class RankManager {
                 try {
                     player.playSound(player.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 1.0f, 0.6f);
                 } catch (Exception ignored) {}
-                player.sendTitle("§c§l¡COLAPSO DE RANGO!", "§7Tu rango ha decaído por falta de mantención.", 10, 60, 20);
+                player.sendTitle("§c§lRANK COLLAPSE!", "§7Your rank dropped because it was not renewed.", 10, 60, 20);
                 player.sendMessage("§c§m--------------------------------------------------");
-                player.sendMessage(" §c§l⚠️ COLAPSO DE RANGO POR FALTA DE MANTENCIÓN");
-                player.sendMessage(" §7Han pasado 14 días sin alimentar tu Núcleo de Resonancia.");
-                player.sendMessage(" §7Tu rango ha descendido de §c" + (oldRank != null ? oldRank.getDisplayName() : "Tier " + tier)
-                        + " §7a §b" + (newRank != null ? newRank.getDisplayName() : "§7Sin Rango") + "§7.");
-                player.sendMessage(" §eAlimenta tu Núcleo en §f/rankup §epara mantener la estabilidad cósmica.");
+                player.sendMessage(" §c§l⚠️ RANK COLLAPSE: NOT RENEWED");
+                player.sendMessage(" §714 days passed without renewing your Resonance Core.");
+                player.sendMessage(" §7Your rank dropped from §c" + (oldRank != null ? oldRank.getDisplayName() : "Tier " + tier)
+                        + " §7a §b" + (newRank != null ? newRank.getDisplayName() : "§7No rank") + "§7.");
+                player.sendMessage(" §eRenew your Core in §f/rankup §eto keep it stable.");
                 player.sendMessage("§c§m--------------------------------------------------");
             }
         }
@@ -529,8 +529,8 @@ public class RankManager {
             long h = hoursRemaining % 24L;
             Rank rank = getPlayerRank(uuid);
             String rankName = rank != null ? rank.getDisplayName() : "Rango";
-            player.sendMessage("§e§l[DRAKES RANKUP] ⚠️ §7Tu rango " + rankName + " §7está perdiendo estabilidad (§c" + days + "d " + h + "h restantes§7).");
-            player.sendMessage("§eUsa §f/rankup §eo §f/rankup mantener §epara recargar tu Núcleo de Resonancia antes del colapso.");
+            player.sendMessage("§e§l[DRAKES RANKUP] ⚠️ §7Your rank " + rankName + " §7is losing stability (§c" + days + "d " + h + "h restantes§7).");
+            player.sendMessage("§eUse §f/rankup §eor §f/rankup maintain §eto renew your Resonance Core before it collapses.");
             try {
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.2f);
             } catch (Exception ignored) {}
@@ -573,7 +573,7 @@ public class RankManager {
         UUID uuid = player.getUniqueId();
         Rank next = getNextRank(uuid);
         if (next == null) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&', plugin.getConfig().getString("messages.max-rank", "&aYa has alcanzado el rango máximo.")));
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', plugin.getConfig().getString("messages.max-rank", "&aYou have already reached the highest rank.")));
             return false;
         }
 
@@ -595,10 +595,10 @@ public class RankManager {
                 player.sendMessage(ChatColor.translateAlternateColorCodes('&', msg));
                 if (next.getCost() > 100_000_000) {
                     player.sendMessage(ChatColor.translateAlternateColorCodes('&',
-                            "&7Tip: el monedero tope en 100M; junta el resto en tu bolsa de ascenso con &e/rankup bolsa depositar <monto>&7."));
+                            "&7Tip: your wallet is capped at 100M; save the rest in your rankup pouch with &e/rankup pouch deposit <amount>&7."));
                 }
                 player.sendMessage(ChatColor.translateAlternateColorCodes('&',
-                        "&eUsa &6/ranks &eo &6/rankup gui &epara ver los requisitos y divisiones en el menú."));
+                        "&eUse &6/ranks &eor &6/rankup gui &eto see the requirements and divisions in the menu."));
                 return false;
             }
             if (!cobrarAscenso(player, next.getCost())) {
@@ -618,13 +618,13 @@ public class RankManager {
             plugin.getKineticPushListener().updatePushEligibility(player);
         }
 
-        String successMsg = plugin.getConfig().getString("messages.success", "&a¡Has ascendido a {rank}!")
+        String successMsg = plugin.getConfig().getString("messages.success", "&aYou advanced to {rank}!")
                 .replace("{rank}", next.getDisplayName())
                 .replace("{cost}", MONEY_FORMAT.format(next.getCost()));
         player.sendMessage(ChatColor.translateAlternateColorCodes('&', successMsg));
 
         if (plugin.getConfig().getBoolean("settings.title.enabled", true)) {
-            String title = ChatColor.translateAlternateColorCodes('&', plugin.getConfig().getString("settings.title.title", "&6&l¡RANGO DESBLOQUEADO!"));
+            String title = ChatColor.translateAlternateColorCodes('&', plugin.getConfig().getString("settings.title.title", "&6&lRANK UNLOCKED!"));
             String sub = ChatColor.translateAlternateColorCodes('&', plugin.getConfig().getString("settings.title.subtitle", "&eHas ascendido a &b{rank}").replace("{rank}", next.getDisplayName()));
             player.sendTitle(title, sub, 10, 50, 10);
         }
@@ -672,7 +672,7 @@ public class RankManager {
         int currentTier = getPlayerTier(uuid);
         int maxTier = ranksByTier.isEmpty() ? 0 : Collections.max(ranksByTier.keySet());
         if (currentTier >= maxTier) {
-            player.sendMessage(ChatColor.translateAlternateColorCodes('&', plugin.getConfig().getString("messages.max-rank", "&aYa has alcanzado el rango máximo.")));
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', plugin.getConfig().getString("messages.max-rank", "&aYou have already reached the highest rank.")));
             return 0;
         }
 
@@ -702,7 +702,7 @@ public class RankManager {
                     return 0;
                 }
                 double missing = next.getCost() - balance;
-                player.sendMessage("§cNo tienes suficiente dinero para ascender al siguiente rango (" + next.getDisplayName() + "§c). Te faltan §e$" + MONEY_FORMAT.format(missing) + "§c.");
+                player.sendMessage("§cYou do not have enough money to advance to the next rank (" + next.getDisplayName() + "§c). Te faltan §e$" + MONEY_FORMAT.format(missing) + "§c.");
             }
             return 0;
         }
@@ -732,7 +732,7 @@ public class RankManager {
         expandIslandProtectionRanges(player, targetTier);
 
         int ranksGained = targetTier - previousTier;
-        player.sendMessage("§a§l¡ASCENSO MULTIPLE COMPLETADO! §eHas ascendido §6" + ranksGained + " §erangos hasta §b" + (finalRank != null ? finalRank.getDisplayName() : "") + "§e por un total de §a$" + MONEY_FORMAT.format(totalCost) + "§e.");
+        player.sendMessage("§a§lMULTIPLE RANKUP COMPLETE! §eYou advanced §6" + ranksGained + " §eranks up to §b" + (finalRank != null ? finalRank.getDisplayName() : "") + "§e for a total of §a$" + MONEY_FORMAT.format(totalCost) + "§e.");
         try {
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
         } catch (Exception ignored) {}
@@ -892,7 +892,7 @@ public class RankManager {
      */
     public synchronized int autoConfigureLuckPermsAndTab(org.bukkit.command.CommandSender sender) {
         if (!Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
-            if (sender != null) sender.sendMessage("§c[DrakesRankup] LuckPerms no está cargado o habilitado en este servidor.");
+            if (sender != null) sender.sendMessage("§c[DrakesRankup] LuckPerms is not loaded or enabled on this server.");
             return 0;
         }
 
@@ -951,8 +951,8 @@ public class RankManager {
         }
 
         if (sender != null) {
-            sender.sendMessage("§a[DrakesRankup] ¡Éxito! Se han configurado y ordenado §e" + configured + " rangos§a en LuckPerms .");
-            sender.sendMessage("§7Los prefijos y el orden de tabulador (TAB) se actualizarán automáticamente con las prioridades de peso.");
+            sender.sendMessage("§a[DrakesRankup] Done! Configured and sorted §e" + configured + " ranks§a in LuckPerms .");
+            sender.sendMessage("§7Prefixes and tab list order will update on their own from the weights.");
         }
         return configured;
     }

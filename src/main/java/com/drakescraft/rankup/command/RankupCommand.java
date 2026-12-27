@@ -44,7 +44,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         if (args.length == 0) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cEste comando solo puede ser ejecutado por un jugador.");
+                sender.sendMessage("§cOnly a player can run this command.");
                 return true;
             }
             plugin.getRankManager().processRankup(player);
@@ -55,7 +55,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("magnet") || sub.equals("iman")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cSolo jugadores pueden usar el magnetismo.");
+                sender.sendMessage("§cOnly players can use the magnet.");
                 return true;
             }
             if (!hasTechnique(player, "JIKI_MAGNET")) return true;
@@ -67,7 +67,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("blades") || sub.equals("filos") || sub.equals("aurakill")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cSolo jugadores pueden usar los filos danzantes.");
+                sender.sendMessage("§cOnly players can use the dancing blades.");
                 return true;
             }
             if (!hasTechnique(player, "DANCING_BLADES")) return true;
@@ -79,7 +79,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("conqueror") || sub.equals("haki") || sub.equals("haoshoku")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cSolo jugadores pueden liberar Haki del Conquistador.");
+                sender.sendMessage("§cOnly players can release Conqueror's Haki.");
                 return true;
             }
             if (!hasTechnique(player, "HAKI_CONQUEROR")) return true;
@@ -91,17 +91,17 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("setuplp") || sub.equals("autoconfig-lp") || sub.equals("synclp")) {
             if (!sender.hasPermission("drakesrankup.admin") && !sender.isOp()) {
-                sender.sendMessage("§cNo tienes permiso para ejecutar este comando.");
+                sender.sendMessage("§cYou do not have permission to run this command.");
                 return true;
             }
-            sender.sendMessage("§e[DrakesRankup] Iniciando auto-configuración de los rangos en LuckPerms y TAB...");
+            sender.sendMessage("§e[DrakesRankup] Configuring the ranks in LuckPerms and TAB...");
             plugin.getRankManager().autoConfigureLuckPermsAndTab(sender);
             return true;
         }
 
         if (sub.equals("gui") || sub.equals("menu")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cEste comando solo puede ser ejecutado por un jugador.");
+                sender.sendMessage("§cOnly a player can run this command.");
                 return true;
             }
             new RankupMenu(plugin, player, 0).open();
@@ -110,7 +110,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("kit")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cSolo jugadores pueden reclamar kits de rankup.");
+                sender.sendMessage("§cOnly players can claim rankup kits.");
                 return true;
             }
             if (plugin.getKitManager() != null) {
@@ -121,7 +121,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("bolsa") || sub.equals("pouch")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cEste comando solo puede ser ejecutado por un jugador.");
+                sender.sendMessage("§cOnly a player can run this command.");
                 return true;
             }
             var rm = plugin.getRankManager();
@@ -130,27 +130,27 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 try {
                     monto = Double.parseDouble(args[2].replace(",", "").replace("_", ""));
                 } catch (NumberFormatException e) {
-                    player.sendMessage("§cMonto inválido. Ej: §e/rankup bolsa depositar 50000000");
+                    player.sendMessage("§cInvalid amount. Example: §e/rankup pouch deposit 500000");
                     return true;
                 }
                 if (monto < 1000) {
-                    player.sendMessage("§cEl depósito mínimo a la bolsa es de §e$1,000§c.");
+                    player.sendMessage("§cThe minimum pouch deposit is §e$1,000§c.");
                     return true;
                 }
                 double hecho = rm.depositarEnBolsa(player, monto);
                 if (hecho <= 0) {
-                    player.sendMessage("§cNo tienes ese dinero en el monedero o Vault rechazó el cobro.");
+                    player.sendMessage("§cYou do not have that much money, or the payment was rejected.");
                 } else {
-                    player.sendMessage("§a✔ Depositaste §e$" + RankupMenu.MONEY_FORMAT.format(hecho)
-                            + " §aen tu bolsa de ascenso. Bolsa: §6$" + RankupMenu.MONEY_FORMAT.format(rm.getBolsa(player.getUniqueId())));
+                    player.sendMessage("§a✔ You deposited §e$" + RankupMenu.MONEY_FORMAT.format(hecho)
+                            + " §ain your rankup pouch. Pouch: §6$" + RankupMenu.MONEY_FORMAT.format(rm.getBolsa(player.getUniqueId())));
                 }
                 return true;
             }
-            player.sendMessage("§6§lBOLSA DE ASCENSO");
-            player.sendMessage("§7Bolsa: §6$" + RankupMenu.MONEY_FORMAT.format(rm.getBolsa(player.getUniqueId()))
-                    + " §8| §7Monedero: §a$" + RankupMenu.MONEY_FORMAT.format(plugin.getEconomy() != null ? plugin.getEconomy().getBalance(player) : 0));
-            player.sendMessage("§7El monedero tope en $100M; la bolsa no tiene tope y §esolo§7 se usa para ascender.");
-            player.sendMessage("§7Depositar: §e/rankup bolsa depositar <monto> §8(no se puede retirar)");
+            player.sendMessage("§6§lRANKUP POUCH");
+            player.sendMessage("§7Pouch: §6$" + RankupMenu.MONEY_FORMAT.format(rm.getBolsa(player.getUniqueId()))
+                    + " §8| §7Wallet: §a$" + RankupMenu.MONEY_FORMAT.format(plugin.getEconomy() != null ? plugin.getEconomy().getBalance(player) : 0));
+            player.sendMessage("§7Your wallet is capped at $100M. The pouch has no cap and is §eonly§7 used to rank up.");
+            player.sendMessage("§7Deposit: §e/rankup pouch deposit <amount> §8(cannot be withdrawn)");
             return true;
         }
 
@@ -159,13 +159,13 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
             if (args.length >= 2 && (sender.hasPermission("drakesrankup.admin") || sender.isOp())) {
                 target = Bukkit.getPlayer(args[1]);
                 if (target == null) {
-                    sender.sendMessage("§cJugador '" + args[1] + "' no encontrado u offline.");
+                    sender.sendMessage("§cPlayer '" + args[1] + "' not found or offline.");
                     return true;
                 }
             } else if (sender instanceof Player p) {
                 target = p;
             } else {
-                sender.sendMessage("§cUso desde consola: /rankup admin max <jugador> o /rankup admin set <jugador> max");
+                sender.sendMessage("§cFrom console: /rankup admin max <player> or /rankup admin set <player> max");
                 return true;
             }
             plugin.getRankManager().processRankupMax(target);
@@ -174,7 +174,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("maintain") || sub.equals("mantener")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cSolo jugadores pueden mantener su rango.");
+                sender.sendMessage("§cOnly players can renew their rank.");
                 return true;
             }
             plugin.getRankManager().processMaintenance(player);
@@ -183,11 +183,11 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("toggle")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cEste comando solo puede ser ejecutado por un jugador.");
+                sender.sendMessage("§cOnly a player can run this command.");
                 return true;
             }
             if (args.length < 2) {
-                player.sendMessage("§cUso: /rankup toggle <empuje | particulas | habilidades>");
+                player.sendMessage("§cUsage: /rankup toggle <push | particles | abilities>");
                 return true;
             }
             String feature = args[1].toLowerCase();
@@ -195,7 +195,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
             if (feature.startsWith("empuj") || feature.equals("push")) {
                 s.setKineticPushEnabled(!s.isKineticPushEnabled());
-                player.sendMessage("§7Empuje cinético de rango: " + (s.isKineticPushEnabled() ? "§aActivado" : "§cDesactivado"));
+                player.sendMessage("§7Rank kinetic push: " + (s.isKineticPushEnabled() ? "§aEnabled" : "§cDisabled"));
                 if (plugin.getKineticPushListener() != null) {
                     plugin.getKineticPushListener().updatePushEligibility(player);
                 }
@@ -209,9 +209,9 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 int lvl = (s.getParticleLevel() + 2) % 3;   // 2->1->0->2
                 s.setParticleLevel(lvl);
                 s.setParticlesEnabled(lvl > 0);
-                String etiqueta = lvl == 2 ? "§aCompletas" : lvl == 1 ? "§eReducidas" : "§cApagadas";
-                player.sendMessage("§7Partículas de rango: " + etiqueta
-                        + " §8(/" + label + " particles para cambiar)");
+                String etiqueta = lvl == 2 ? "§aFull" : lvl == 1 ? "§eReduced" : "§cOff";
+                player.sendMessage("§7Rank particles: " + etiqueta
+                        + " §8(/" + label + " particles to change)");
                 return true;
             }
 
@@ -226,21 +226,21 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                         player.setAllowFlight(false);
                     }
                 }
-                player.sendMessage("§7Habilidades pasivas de rango: " + (newState ? "§aActivadas" : "§cDesactivadas (Velocidad restaurada)"));
+                player.sendMessage("§7Rank passive abilities: " + (newState ? "§aEnabled" : "§cDisabled (speed restored)"));
                 return true;
             }
 
-            player.sendMessage("§cOpción no válida. Usa: /rankup toggle <empuje | particulas | habilidades>");
+            player.sendMessage("§cInvalid option. Use: /rankup toggle <push | particles | abilities>");
             return true;
         }
 
         if (sub.equals("test")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cSolo jugadores en el servidor pueden usar el modo test.");
+                sender.sendMessage("§cOnly players on the server can use test mode.");
                 return true;
             }
             if (!player.hasPermission("drakesrankup.staff") && !player.hasPermission("drakesrankup.admin")) {
-                player.sendMessage("§cNo tienes permiso para el modo test de Staff.");
+                player.sendMessage("§cYou do not have permission for Staff test mode.");
                 return true;
             }
 
@@ -266,7 +266,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 }
             }
 
-            player.sendMessage("§cUso: /rankup test <1-" + maxTier + " | id_rango> §7o §e/rankup test reset");
+            player.sendMessage("§cUsage: /rankup test <1-" + maxTier + " | id_rango> §7o §e/rankup test reset");
             return true;
         }
 
@@ -277,7 +277,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 if (specified != null) targetPlayer = specified;
             }
             if (targetPlayer == null) {
-                sender.sendMessage("§cJugador no encontrado.");
+                sender.sendMessage("§cPlayer not found.");
                 return true;
             }
             int tier = plugin.getRankManager().getPlayerTier(targetPlayer.getUniqueId());
@@ -286,27 +286,27 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
             Rank next = plugin.getRankManager().getNextRank(targetPlayer.getUniqueId());
 
             sender.sendMessage("§8§m--------------------------------------------------");
-            sender.sendMessage(" §e§lFICHA TECNICA · RANKUP ANIME");
-            sender.sendMessage(" §7Jugador: §f" + targetPlayer.getName());
-            sender.sendMessage(" §7Nivel actual: §a" + tier + " §7/ §e" + maxTier);
-            sender.sendMessage(" §7Rango: §b" + (rank != null ? rank.getDisplayName() : "§7Sin Rango"));
-            sender.sendMessage(" §7División: §8" + (rank != null ? rank.getDivision() : "§7Ninguna"));
-            sender.sendMessage(" §7Habilidad: §e" + (rank != null ? rank.getAbilityType().getName() : "§7Ninguna"));
-            sender.sendMessage(" §7Empuje: §f" + (rank != null && rank.isHasKineticPush() ? "§aSí (x" + rank.getPushMultiplier() + ")" : "§cNo"));
+            sender.sendMessage(" §e§lRANK PROFILE");
+            sender.sendMessage(" §7Player: §f" + targetPlayer.getName());
+            sender.sendMessage(" §7Current level: §a" + tier + " §7/ §e" + maxTier);
+            sender.sendMessage(" §7Rank: §b" + (rank != null ? rank.getDisplayName() : "§7No rank"));
+            sender.sendMessage(" §7Division: §8" + (rank != null ? rank.getDivision() : "§7None"));
+            sender.sendMessage(" §7Ability: §e" + (rank != null ? rank.getAbilityType().getName() : "§7None"));
+            sender.sendMessage(" §7Push: §f" + (rank != null && rank.isHasKineticPush() ? "§aYes (x" + rank.getPushMultiplier() + ")" : "§cNo"));
             if (rank != null) {
                 if (rank.isPermanent()) {
-                    sender.sendMessage(" §7Estabilidad: §a✔ Permanente (Inmune a desgaste)");
+                    sender.sendMessage(" §7Stability: §a✔ Permanent (never drops)");
                 } else {
                     long remMs = plugin.getRankManager().getRemainingMaintenanceMs(targetPlayer.getUniqueId());
                     long d = remMs / 86400000L;
                     long h = (remMs % 86400000L) / 3600000L;
-                    sender.sendMessage(" §7Estabilidad: §e" + d + "d " + h + "h restantes §8(Costo: $" + MONEY_FORMAT.format(rank.getMaintenanceCost()) + ")");
+                    sender.sendMessage(" §7Stability: §e" + d + "d " + h + "h left §8(Cost: $" + MONEY_FORMAT.format(rank.getMaintenanceCost()) + ")");
                 }
             }
             if (next != null) {
-                sender.sendMessage(" §7Siguiente: §6" + next.getDisplayName() + " §7(Costo: §e$" + MONEY_FORMAT.format(next.getCost()) + "§7)");
+                sender.sendMessage(" §7Next: §6" + next.getDisplayName() + " §7(Cost: §e$" + MONEY_FORMAT.format(next.getCost()) + "§7)");
             } else {
-                sender.sendMessage(" §a¡Has alcanzado el rango máximo!");
+                sender.sendMessage(" §aYou have reached the highest rank!");
             }
             sender.sendMessage("§8§m--------------------------------------------------");
             return true;
@@ -314,13 +314,13 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("admin")) {
             if (!sender.hasPermission("drakesrankup.admin")) {
-                sender.sendMessage("§cNo tienes permiso para comandos administrativos.");
+                sender.sendMessage("§cYou do not have permission for admin commands.");
                 return true;
             }
             if (args.length >= 2 && args[1].equalsIgnoreCase("reload")) {
                 plugin.reloadConfig();
                 plugin.getRankManager().loadRanks();
-                sender.sendMessage("§a[Rankup] Configuración y rangos recargados en caliente.");
+                sender.sendMessage("§a[Rankup] Configuration and ranks reloaded.");
                 return true;
             }
             if (args.length >= 4 && args[1].equalsIgnoreCase("bolsa")) {
@@ -329,17 +329,17 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 try {
                     monto = Double.parseDouble(args[3].replace(",", ""));
                 } catch (NumberFormatException e) {
-                    sender.sendMessage("§cMonto inválido.");
+                    sender.sendMessage("§cInvalid amount.");
                     return true;
                 }
                 plugin.getRankManager().setBolsa(target.getUniqueId(), monto);
-                sender.sendMessage("§aBolsa de ascenso de §e" + args[2] + " §afijada en §6$" + RankupMenu.MONEY_FORMAT.format(monto));
+                sender.sendMessage("§aRankup pouch of §e" + args[2] + " §aset to §6$" + RankupMenu.MONEY_FORMAT.format(monto));
                 return true;
             }
             if (args.length >= 3 && args[1].equalsIgnoreCase("max")) {
                 Player target = Bukkit.getPlayer(args[2]);
                 if (target == null) {
-                    sender.sendMessage("§cJugador '" + args[2] + "' no encontrado u offline.");
+                    sender.sendMessage("§cPlayer '" + args[2] + "' not found or offline.");
                     return true;
                 }
                 int maxTier = plugin.getRankManager().getMaxTier();
@@ -348,14 +348,14 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 plugin.getRankManager().resetMaintenance(target.getUniqueId());
                 Rank newRank = plugin.getRankManager().getRankByTier(maxTier);
                 plugin.getRankManager().applyLuckPermsRank(target, prevTier, newRank);
-                sender.sendMessage("§a[Rankup] Nivel de " + target.getName() + " maximizado a " + maxTier + " (" + (newRank != null ? newRank.getDisplayName() : "Max") + ").");
-                target.sendMessage("§a[Rankup] ¡Has sido elevado al Rango Máximo (" + maxTier + ") por un administrador!");
+                sender.sendMessage("§a[Rankup] Level of " + target.getName() + " raised to " + maxTier + " (" + (newRank != null ? newRank.getDisplayName() : "Max") + ").");
+                target.sendMessage("§a[Rankup] An administrator raised you to the highest rank (" + maxTier + ")!");
                 return true;
             }
             if (args.length >= 4 && args[1].equalsIgnoreCase("set")) {
                 org.bukkit.OfflinePlayer target = Bukkit.getOfflinePlayer(args[2]);
                 if (target == null || (!target.hasPlayedBefore() && !target.isOnline())) {
-                    sender.sendMessage("§cJugador '" + args[2] + "' no encontrado en los registros.");
+                    sender.sendMessage("§cPlayer '" + args[2] + "' not found in the records.");
                     return true;
                 }
                 int maxTier = plugin.getRankManager().getMaxTier();
@@ -366,7 +366,7 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                     try {
                         newTier = Integer.parseInt(args[3]);
                     } catch (NumberFormatException e) {
-                        sender.sendMessage("§cEl nivel debe ser un número entre 0 y " + maxTier + " (o 'max').");
+                        sender.sendMessage("§cThe level must be a number between 0 and " + maxTier + " (o 'max').");
                         return true;
                     }
                 }
@@ -379,17 +379,17 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 Player online = target.getPlayer();
                 if (online != null && online.isOnline()) {
                     plugin.getRankManager().applyLuckPermsRank(online, prevTier, newRank);
-                    online.sendMessage("§a[Rankup] Tu nivel de rango ha sido actualizado a " + clampedTier + " (" + (newRank != null ? newRank.getDisplayName() : "Sin Rango") + ") por un administrador.");
+                    online.sendMessage("§a[Rankup] An administrator set your rank level to " + clampedTier + " (" + (newRank != null ? newRank.getDisplayName() : "No rank") + ").");
                 } else {
                     plugin.getRankManager().reconcileLuckPermsOffline(target.getUniqueId(), clampedTier);
                 }
-                sender.sendMessage("§a[Rankup] Nivel de " + (target.getName() != null ? target.getName() : args[2]) + " establecido en " + clampedTier + " (" + (newRank != null ? newRank.getDisplayName() : "Sin Rango") + ").");
+                sender.sendMessage("§a[Rankup] Level of " + (target.getName() != null ? target.getName() : args[2]) + " set to " + clampedTier + " (" + (newRank != null ? newRank.getDisplayName() : "No rank") + ").");
                 return true;
             }
             if (args.length >= 3 && args[1].equalsIgnoreCase("reset")) {
                 org.bukkit.OfflinePlayer target = Bukkit.getOfflinePlayer(args[2]);
                 if (target == null || (!target.hasPlayedBefore() && !target.isOnline())) {
-                    sender.sendMessage("§cJugador '" + args[2] + "' no encontrado.");
+                    sender.sendMessage("§cPlayer '" + args[2] + "' not found.");
                     return true;
                 }
                 int prevTier = plugin.getRankManager().getPlayerTier(target.getUniqueId());
@@ -397,30 +397,30 @@ public class RankupCommand implements CommandExecutor, TabCompleter {
                 Player online = target.getPlayer();
                 if (online != null && online.isOnline()) {
                     plugin.getRankManager().applyLuckPermsRank(online, prevTier, null);
-                    online.sendMessage("§c[Rankup] Tu progreso de rangos ha sido reiniciado por un administrador.");
+                    online.sendMessage("§c[Rankup] An administrator reset your rank progress.");
                 } else {
                     plugin.getRankManager().reconcileLuckPermsOffline(target.getUniqueId(), 0);
                 }
-                sender.sendMessage("§a[Rankup] Progreso de " + (target.getName() != null ? target.getName() : args[2]) + " reiniciado a 0.");
+                sender.sendMessage("§a[Rankup] Progress of " + (target.getName() != null ? target.getName() : args[2]) + " reset to 0.");
                 return true;
             }
-            sender.sendMessage("§cUso: /rankup admin <set <jugador> <nivel|max> | reset <jugador> | max <jugador> | reload>");
+            sender.sendMessage("§cUsage: /rankup admin <set <player> <level|max> | reset <player> | max <player> | reload>");
             return true;
         }
 
-        sender.sendMessage("§eComandos de DrakesRankup:");
-        sender.sendMessage(" §6/rankup §7- Asciende al siguiente rango");
+        sender.sendMessage("§eDrakesRankup commands:");
+        sender.sendMessage(" §6/rankup §7- Advance to the next rank");
         sender.sendMessage(" §6/rankup kit §7- Claims the one-time kit of your division");
         sender.sendMessage(" §6/rankup maintain §7- Renews a temporary rank");
         sender.sendMessage(" §6/rankup max §7- Buys every rank you can afford and qualify for");
         sender.sendMessage(" §6/rankup gui §7(or /ranks) - Opens the 3 divisions menu");
         sender.sendMessage(" §6/rankup conqueror §7- Conqueror's Haki (Tier 30)");
-        sender.sendMessage(" §6/rankup info §7- Consulta tus habilidades, estabilidad y progreso");
-        sender.sendMessage(" §6/rankup toggle [particulas|empuje|habilidades] §7- Ajustes personales");
+        sender.sendMessage(" §6/rankup info §7- Shows your abilities, stability and progress");
+        sender.sendMessage(" §6/rankup toggle [particles|push|abilities] §7- Personal settings");
         if (sender.hasPermission("drakesrankup.staff")) {
             int maxTier = plugin.getRankManager().getMaxTier();
-            sender.sendMessage(" §b/rankup test <1-" + maxTier + "> §7- Modo Staff de pruebas de rango instantáneo");
-            sender.sendMessage(" §b/angel §7(o /zenosama) - Modo Ángel invulnerable con Ultra Instinto perpetuo");
+            sender.sendMessage(" §b/rankup test <1-" + maxTier + "> §7- Staff mode to try ranks instantly");
+            sender.sendMessage(" §b/angel §7(or /zenosama) - Invulnerable Angel mode with permanent Ultra Instinct");
         }
         return true;
     }

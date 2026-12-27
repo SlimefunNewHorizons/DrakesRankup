@@ -24,7 +24,7 @@ public class TransformationCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("§cSolo jugadores pueden abrir el menú de transformaciones.");
+            sender.sendMessage("§cOnly players can open the transformations menu.");
             return true;
         }
 
@@ -45,7 +45,7 @@ public class TransformationCommand implements TabExecutor {
                     player.setFlying(false);
                     player.setAllowFlight(false);
                 }
-                player.sendMessage("§b[Ki] §cHas desactivado el vuelo y propulsión supersónica de Ki. Velocidad de vuelo restablecida.");
+                player.sendMessage("§b[Ki] §cKi flight and supersonic thrust disabled. Flight speed restored.");
                 return true;
             }
 

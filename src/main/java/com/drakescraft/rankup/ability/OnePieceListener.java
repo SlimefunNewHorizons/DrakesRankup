@@ -155,7 +155,7 @@ public class OnePieceListener implements Listener {
         long ready = santoryuCooldown.getOrDefault(uuid, 0L);
         if (now < ready) {
             long rem = Math.max(1, (ready - now) / 1000L);
-            player.sendActionBar(Component.text("§c⏳ Corte del Dragón en recarga: §e" + rem + "s"));
+            player.sendActionBar(Component.text("§c⏳ Dragon Slash on cooldown: §e" + rem + "s"));
             return;
         }
 
@@ -198,7 +198,7 @@ public class OnePieceListener implements Listener {
             }
         }
 
-        player.sendActionBar(Component.text("§2⚔ ¡ESTILO TRES ESPADAS: CORTE DEL DRAGÓN VOLADOR! §7(Recarga: 30s)"));
+        player.sendActionBar(Component.text("§2⚔ THREE SWORD STYLE: FLYING DRAGON SLASH! §7(Cooldown: 30s)"));
     }
 
     public void revertTransformations(Player player) {
@@ -243,7 +243,7 @@ public class OnePieceListener implements Listener {
         long now = System.currentTimeMillis();
         Long cd = gear4Cooldown.get(uuid);
         if (cd != null && now < cd) {
-            player.sendActionBar(Component.text("§4⏳ Gear 4 en recarga: §e" + ((cd - now) / 1000 + 1) + "s"));
+            player.sendActionBar(Component.text("§4⏳ Gear 4 on cooldown: §e" + ((cd - now) / 1000 + 1) + "s"));
             return;
         }
 
@@ -272,8 +272,8 @@ public class OnePieceListener implements Listener {
             player.getWorld().playSound(loc, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1.0f, 0.6f);
         } catch (Exception ignored) {}
 
-        player.sendTitle("§4§lGEAR FOURTH: BOUNCEMAN", "§c¡Haki de Armamento colosal + Rebote elástico continuo!", 5, 50, 10);
-        player.sendActionBar(Component.text("§4⚡ ¡GEAR 4 BOUNCEMAN ACTIVO! Speed II and bounces for 20 seconds"));
+        player.sendTitle("§4§lGEAR FOURTH: BOUNCEMAN", "§cColossal Armament Haki + continuous elastic bounce!", 5, 50, 10);
+        player.sendActionBar(Component.text("§4⚡ GEAR 4 BOUNCEMAN ACTIVE! Speed II and bounces for 20 seconds"));
 
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             activeGear4.remove(uuid);
@@ -281,7 +281,7 @@ public class OnePieceListener implements Listener {
             if (player.isOnline()) {
                 player.removePotionEffect(PotionEffectType.SPEED);
                 player.removePotionEffect(PotionEffectType.JUMP_BOOST);
-                player.sendMessage("§4[Rankup] El Gear 4 ha concluido: el haki consumido se disipa.");
+                player.sendMessage("§4[Rankup] Gear 4 has ended: your haki is spent.");
             }
         }, 400L);
     }
@@ -294,7 +294,7 @@ public class OnePieceListener implements Listener {
         long now = System.currentTimeMillis();
         Long cd = gear5Cooldown.get(uuid);
         if (cd != null && now < cd) {
-            player.sendActionBar(Component.text("§f⏳ Gear 5 en recarga: §e" + ((cd - now) / 1000 + 1) + "s"));
+            player.sendActionBar(Component.text("§f⏳ Gear 5 on cooldown: §e" + ((cd - now) / 1000 + 1) + "s"));
             return;
         }
 
@@ -319,8 +319,8 @@ public class OnePieceListener implements Listener {
             loc.getWorld().playSound(loc, Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.6f);
         } catch (Exception ignored) {}
 
-        player.sendTitle("§f§l☀ SUN GOD NIKA ︱ GEAR 5", "§e¡Los Tambores de la Liberación resuenan! (5m)", 5, 50, 15);
-        player.sendActionBar(Component.text("§f☀ ¡JAJAJAJA! ¡ESTE ES EL GUERRERO DE LA LIBERACIÓN: GEAR 5! §e(5 minutos)"));
+        player.sendTitle("§f§l☀ SUN GOD NIKA ︱ GEAR 5", "§eThe Drums of Liberation resound! (5m)", 5, 50, 15);
+        player.sendActionBar(Component.text("§f☀ HAHAHAHA! THE WARRIOR OF LIBERATION: GEAR 5! §e(5 minutes)"));
 
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             activeGear5.remove(uuid);
@@ -330,7 +330,7 @@ public class OnePieceListener implements Listener {
                 player.removePotionEffect(PotionEffectType.STRENGTH);
                 player.removePotionEffect(PotionEffectType.RESISTANCE);
                 player.removePotionEffect(PotionEffectType.REGENERATION);
-                player.sendMessage("§f[Rankup] El Gear 5 se apaga: el Guerrero de la Liberación descansa.");
+                player.sendMessage("§f[Rankup] Gear 5 fades: the Warrior of Liberation rests.");
             }
         }, 6000L);
     }
@@ -429,7 +429,7 @@ public class OnePieceListener implements Listener {
             loc.getWorld().playSound(loc, Sound.ENTITY_SLIME_SQUISH, 1.2f, 0.8f);
             loc.getWorld().spawnParticle(Particle.ITEM_SLIME, loc, 40, 1.0, 0.4, 1.0, 0.1);
             loc.getWorld().spawnParticle(Particle.CLOUD, loc, 30, 0.8, 0.3, 0.8, 0.05);
-            player.sendActionBar(Component.text("§a⚾ ¡REBOTE ELÁSTICO DE GOMA! §eImpulso: ↑" + String.format("%.1f", bounceY)));
+            player.sendActionBar(Component.text("§a⚾ RUBBER BOUNCE! §eBoost: ↑" + String.format("%.1f", bounceY)));
         } catch (Exception ignored) {}
 
         // Impacto sísmico en terreno abierto si cayó más de 2 bloques
@@ -477,7 +477,7 @@ public class OnePieceListener implements Listener {
                         player.getWorld().playSound(impact, Sound.ENTITY_WARDEN_SONIC_BOOM, 1.0f, 0.8f);
                     } catch (Exception ignored) {}
 
-                    player.sendTitle("§f§lBAJRANG GUN", "§e¡Puño Colosal de la Liberación!", 2, 35, 10);
+                    player.sendTitle("§f§lBAJRANG GUN", "§eColossal Fist of Liberation!", 2, 35, 10);
                     for (Entity e : player.getNearbyEntities(10.0, 5.0, 10.0)) {
                         if (e instanceof LivingEntity target && e != player && target.isValid() && target.getLocation().isChunkLoaded()) {
                             target.damage(28.0, player);
@@ -511,7 +511,7 @@ public class OnePieceListener implements Listener {
                         }
                     }
                     player.playSound(player.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.0f, 1.4f);
-                    player.sendActionBar(Component.text("§f⚡ ¡GOMU GOMU NO KAMINARI! Rayo celestial arrojado."));
+                    player.sendActionBar(Component.text("§f⚡ GOMU GOMU NO KAMINARI! Heavenly lightning thrown."));
                 }
                 return;
             }
@@ -537,7 +537,7 @@ public class OnePieceListener implements Listener {
                         target.getWorld().playSound(target, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.5f);
                     } catch (Exception ignored) {}
 
-                    player.sendTitle("§6§lDAI ENKAI: ENTEI", "§c¡Sol abrasador desatado!", 5, 35, 10);
+                    player.sendTitle("§6§lDAI ENKAI: ENTEI", "§cScorching sun unleashed!", 5, 35, 10);
                     for (Entity e : player.getNearbyEntities(12.0, 6.0, 12.0)) {
                         if (e instanceof LivingEntity vic && e != player && vic.isValid() && vic.getLocation().isChunkLoaded()) {
                             vic.setFireTicks(160);
@@ -566,7 +566,7 @@ public class OnePieceListener implements Listener {
                         }
                     }
                     player.playSound(player.getLocation(), Sound.ENTITY_BLAZE_SHOOT, 1.0f, 0.8f);
-                    player.sendActionBar(Component.text("§6🔥 ¡HIKEN! ¡Puño de Fuego desatado!"));
+                    player.sendActionBar(Component.text("§6🔥 HIKEN! Fire Fist unleashed!"));
                 }
                 return;
             }
@@ -593,7 +593,7 @@ public class OnePieceListener implements Listener {
                         tLoc.getWorld().playSound(tLoc, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.5f);
                         pLoc.getWorld().spawnParticle(Particle.PORTAL, pLoc, 20, 0.5, 1.0, 0.5, 0.1);
                         tLoc.getWorld().spawnParticle(Particle.PORTAL, tLoc, 20, 0.5, 1.0, 0.5, 0.1);
-                        player.sendActionBar(Component.text("§b⚡ ¡SHAMBLES! Intercambio de posición ejecutado."));
+                        player.sendActionBar(Component.text("§b⚡ SHAMBLES! Positions swapped."));
                     }
                 } else {
                     // ROOM: Despliega domo
@@ -604,7 +604,7 @@ public class OnePieceListener implements Listener {
                         edge.getWorld().spawnParticle(Particle.END_ROD, edge, 1, 0, 0.5, 0, 0.01);
                     }
                     player.playSound(loc, Sound.BLOCK_BEACON_AMBIENT, 1.0f, 1.8f);
-                    player.sendActionBar(Component.text("§b🌀 ¡ROOM desplegado! (14 bloques de dominio espacial)"));
+                    player.sendActionBar(Component.text("§b🌀 ROOM deployed! (14 blocks of spatial control)"));
                 }
                 return;
             }
@@ -634,7 +634,7 @@ public class OnePieceListener implements Listener {
                     player.teleport(dest);
                     dest.getWorld().playSound(dest, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.0f, 1.5f);
                     dest.getWorld().spawnParticle(Particle.FLASH, dest.clone().add(0, 1, 0), 2, 0, 0, 0, 0, org.bukkit.Color.WHITE);
-                    player.sendActionBar(Component.text("§e✨ ¡YATA NO KAGAMI! Teletransporte fotónico de luz."));
+                    player.sendActionBar(Component.text("§e✨ YATA NO KAGAMI! Light teleport."));
                 }
             }
         }
@@ -663,8 +663,8 @@ public class OnePieceListener implements Listener {
                         target.setVelocity(new Vector(0, 1.2, 0).add(dir.clone().multiply(1.4)));
                     }
                 }
-                player.sendTitle("§f§lGURA GURA: SHIMA YURASHI", "§7¡El aire se agrieta en pedazos!", 2, 30, 8);
-                player.sendActionBar(Component.text("§f🌊 ¡FISURA ESPACIAL SÍSMICA! Enemigos lanzados por el aire."));
+                player.sendTitle("§f§lGURA GURA: SHIMA YURASHI", "§7The air cracks into pieces!", 2, 30, 8);
+                player.sendActionBar(Component.text("§f🌊 SEISMIC SPACE FISSURE! Enemies launched into the air."));
             }
         }
     }
@@ -709,10 +709,10 @@ public class OnePieceListener implements Listener {
                 player.setFlying(false);
                 player.setAllowFlight(false);
             }
-            player.sendActionBar(Component.text("§7Transformación: §fninguna §8(habilidad base del rango)"));
+            player.sendActionBar(Component.text("§7Transformation: §fnone §8(base ability of your rank)"));
         } else {
-            player.sendActionBar(Component.text("§6Transformación equipada: §e" + next
-                    + " §8| §7F con las manos vacías para cambiar, /transformaciones para el menú"));
+            player.sendActionBar(Component.text("§6Transformation equipped: §e" + next
+                    + " §8| §7F with empty hands to change, /transformaciones for the menu"));
             if ("GEAR_FIVE".equalsIgnoreCase(next)) {
                 activateGear5(player);
             }
@@ -744,7 +744,7 @@ public class OnePieceListener implements Listener {
         long ready = conquerorCooldown.getOrDefault(uuid, 0L);
         if (now < ready) {
             long rem = Math.max(1, (ready - now) / 1000L);
-            player.sendActionBar(Component.text("§c⏳ Haki del Conquistador en recarga: §e" + rem + "s"));
+            player.sendActionBar(Component.text("§c⏳ Conqueror's Haki on cooldown: §e" + rem + "s"));
             return;
         }
 
@@ -773,8 +773,8 @@ public class OnePieceListener implements Listener {
             }
         }
 
-        player.sendTitle("§4§lHAOSHOKU HAKI", "§c¡Estallido de Voluntad Divina!", 5, 40, 10);
-        player.sendActionBar(Component.text("§4👑 ¡HAKI DEL CONQUISTADOR! §e" + knocked + " §7monsters weakened."));
+        player.sendTitle("§4§lHAOSHOKU HAKI", "§cBurst of Divine Will!", 5, 40, 10);
+        player.sendActionBar(Component.text("§4👑 CONQUEROR'S HAKI! §e" + knocked + " §7monsters weakened."));
     }
 
     // ==========================================
@@ -799,7 +799,7 @@ public class OnePieceListener implements Listener {
                 Location dloc = defender.getLocation();
                 defender.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, dloc.clone().add(0, 1.0, 0), 12, 0.3, 0.4, 0.3, 0.05);
                 defender.getWorld().playSound(dloc, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.8f);
-                defender.sendActionBar(Component.text("§e⚡ ¡HAKI DE OBSERVACIÓN! §7Ataque predicho y esquivado limpiamente."));
+                defender.sendActionBar(Component.text("§e⚡ OBSERVATION HAKI! §7Attack foreseen and dodged."));
             } catch (Exception ignored) {}
             return;
         }

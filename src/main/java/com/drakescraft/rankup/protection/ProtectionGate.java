@@ -54,7 +54,7 @@ public final class ProtectionGate {
             if (isProtected(sample, actor)) {
                 if (actor != null && actor.isOnline()) {
                     actor.sendMessage(ChatColor.translateAlternateColorCodes('&',
-                            "&6[Rankup] &c¡Zona protegida! &7La destrucción del terreno se anula dentro o cerca de claims."));
+                            "&6[Rankup] &cProtected area! &7Terrain damage is cancelled inside or near claims."));
                 }
                 return false;
             }

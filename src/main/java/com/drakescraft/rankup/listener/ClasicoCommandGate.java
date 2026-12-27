@@ -30,7 +30,7 @@ public class ClasicoCommandGate implements Listener {
         if (i >= 0) cmd = cmd.substring(i + 1);
         if (BLOQUEADOS.contains(cmd)) {
             e.setCancelled(true);
-            p.sendMessage("§c[DrakesCraft] Ese comando no esta disponible en Clasico: aqui se juega vanilla.");
+            p.sendMessage("§c[DrakesCraft] That command is not available in Classic: this mode is vanilla.");
         }
     }
 }

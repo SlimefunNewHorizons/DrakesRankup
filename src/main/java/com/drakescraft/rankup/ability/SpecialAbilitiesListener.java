@@ -91,7 +91,7 @@ public class SpecialAbilitiesListener implements Listener {
         long ready = magnetCooldown.getOrDefault(uuid, 0L);
         if (now < ready) {
             long rem = Math.max(1, (ready - now) / 1000L);
-            player.sendActionBar(Component.text("§c⏳ Imán Magnético en recarga: §e" + rem + "s"));
+            player.sendActionBar(Component.text("§c⏳ Magnet on cooldown: §e" + rem + "s"));
             return;
         }
 
@@ -101,8 +101,8 @@ public class SpecialAbilitiesListener implements Listener {
 
         Location pLoc = player.getLocation();
 
-        player.sendTitle("§b§lVÓRTICE MAGNÉTICO", "§7Atracción masiva desplegada (200 bloques)", 5, 30, 10);
-        player.sendActionBar(Component.text("§b🧲 ¡VÓRTICE ACTIVO! Absorbiendo todos los ítems del sector."));
+        player.sendTitle("§b§lMAGNETIC VORTEX", "§7Mass attraction active (200 blocks)", 5, 30, 10);
+        player.sendActionBar(Component.text("§b🧲 VORTEX ACTIVE! Pulling every item in the area."));
         player.playSound(pLoc, Sound.BLOCK_BEACON_ACTIVATE, 1.2f, 1.6f);
         player.playSound(pLoc, Sound.ENTITY_ILLUSIONER_PREPARE_MIRROR, 1.2f, 0.8f);
 
@@ -120,7 +120,7 @@ public class SpecialAbilitiesListener implements Listener {
             }
         }
 
-        player.sendMessage("§b[Imán] §fSe atrajeron §e" + attractedCount + " §fgrupos de ítems hacia tu posición.");
+        player.sendMessage("§b[Magnet] §fPulled §e" + attractedCount + " §fitem stacks to your position.");
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -158,8 +158,8 @@ public class SpecialAbilitiesListener implements Listener {
         } else {
             activeDancingBlades.put(uuid, now + 300000L); // 5 minutos de uso
             spawnBladesForPlayer(player);
-            player.sendTitle("§c§lFILOS DANZANTES", "§7Arsenal de espadas flotantes desplegado (5m)", 5, 40, 10);
-            player.sendActionBar(Component.text("§c⚔ ¡ESPADAS ESPECTRALES ACTIVAS! Orbitando y aniquilando hostiles."));
+            player.sendTitle("§c§lFILOS DANZANTES", "§7Floating sword arsenal deployed (5m)", 5, 40, 10);
+            player.sendActionBar(Component.text("§c⚔ SPECTRAL SWORDS ACTIVE! Orbiting and striking hostiles."));
             player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1.0f, 1.5f);
             player.playSound(player.getLocation(), Sound.ITEM_TRIDENT_RETURN, 1.0f, 1.2f);
         }
@@ -177,11 +177,11 @@ public class SpecialAbilitiesListener implements Listener {
         if (hand != null && (hand.getType().name().endsWith("_SWORD") || hand.getType().name().endsWith("_AXE") || hand.getType() == Material.TRIDENT || hand.getType() == Material.MACE)) {
             weapons.add(hand.clone());
         } else {
-            weapons.add(createSpectralWeapon(Material.NETHERITE_SWORD, "§4⚔ §cHoja Abisal de Netherite"));
+            weapons.add(createSpectralWeapon(Material.NETHERITE_SWORD, "§4⚔ §cAbyssal Netherite Blade"));
         }
-        weapons.add(createSpectralWeapon(Material.DIAMOND_SWORD, "§b✦ §fEspada Divina Celestial"));
-        weapons.add(createSpectralWeapon(Material.NETHERITE_AXE, "§6⚡ §eHacha de Juicio Multiversal"));
-        weapons.add(createSpectralWeapon(Material.TRIDENT, "§3🔱 §bTridente de la Singularidad"));
+        weapons.add(createSpectralWeapon(Material.DIAMOND_SWORD, "§b✦ §fCelestial Divine Sword"));
+        weapons.add(createSpectralWeapon(Material.NETHERITE_AXE, "§6⚡ §eAxe of Multiversal Judgment"));
+        weapons.add(createSpectralWeapon(Material.TRIDENT, "§3🔱 §bTrident of the Singularity"));
 
         for (ItemStack weapon : weapons) {
             try {

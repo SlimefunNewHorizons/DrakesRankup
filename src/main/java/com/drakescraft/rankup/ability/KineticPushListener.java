@@ -112,9 +112,9 @@ public class KineticPushListener implements Listener {
             player.setFlying(false);
             player.setAllowFlight(false);
             try {
-                player.sendActionBar(Component.text("§c⏳ Empuje cinético en enfriamiento: §e" + remaining + "s"));
+                player.sendActionBar(Component.text("§c⏳ Kinetic push on cooldown: §e" + remaining + "s"));
             } catch (Exception ignored) {
-                player.sendMessage("§c⏳ Empuje cinético en enfriamiento: §e" + remaining + "s");
+                player.sendMessage("§c⏳ Kinetic push on cooldown: §e" + remaining + "s");
             }
             return;
         }
@@ -139,7 +139,7 @@ public class KineticPushListener implements Listener {
         player.setVelocity(velocity);
 
         try {
-            player.sendActionBar(Component.text("§b⚡ ¡SHUNPO / IMPULSO CINÉTICO! §7(" + rank.getPushCooldownSeconds() + "s CD)"));
+            player.sendActionBar(Component.text("§b⚡ SHUNPO / KINETIC DASH! §7(" + rank.getPushCooldownSeconds() + "s CD)"));
         } catch (Exception ignored) {}
 
         Location loc = player.getLocation();

@@ -17,12 +17,12 @@ public class AngelCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("§cSolo jugadores en el servidor pueden usar el modo Ángel.");
+            sender.sendMessage("§cOnly players on the server can use Angel mode.");
             return true;
         }
 
         if (!player.hasPermission("drakesrankup.staff") && !player.hasPermission("drakesrankup.admin")) {
-            player.sendMessage("§cNo tienes autorización celestial para activar el modo Ángel.");
+            player.sendMessage("§cYou do not have permission to use Angel mode.");
             return true;
         }
 

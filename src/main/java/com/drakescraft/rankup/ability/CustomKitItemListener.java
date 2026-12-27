@@ -69,7 +69,7 @@ public class CustomKitItemListener implements Listener {
         long ready = medusaCooldown.getOrDefault(player.getUniqueId(), 0L);
         if (now < ready) {
             long rem = Math.max(1, (ready - now) / 1000L);
-            player.sendActionBar(Component.text("§c⏳ Medusa en recarga: §e" + rem + "s"));
+            player.sendActionBar(Component.text("§c⏳ Medusa on cooldown: §e" + rem + "s"));
             return;
         }
 
@@ -91,7 +91,7 @@ public class CustomKitItemListener implements Listener {
         }
 
         if (target == null) {
-            player.sendActionBar(Component.text("§cNo hay ninguna entidad objetivo en rango (12m)."));
+            player.sendActionBar(Component.text("§cThere is no target in range (12m)."));
             return;
         }
 
@@ -110,11 +110,11 @@ public class CustomKitItemListener implements Listener {
             tLoc.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, tLoc, 20, 0.5, 0.5, 0.5, 0.1);
         } catch (Exception ignored) {}
 
-        player.sendTitle("§a§l¡RAYO PETRIFICADOR!", "§7Entidad convertida en piedra por 8s", 0, 30, 10);
-        player.sendActionBar(Component.text("§a[Medusa] §f¡Has petrificado a §e" + target.getName() + "§f por 8 segundos!"));
+        player.sendTitle("§a§lPETRIFYING RAY!", "§7Entity turned to stone for 8s", 0, 30, 10);
+        player.sendActionBar(Component.text("§a[Medusa] §fYou petrified §e" + target.getName() + "§f for 8 seconds!"));
         if (target instanceof Player victim) {
-            victim.sendTitle("§7§l¡HAS SIDO PETRIFICADO!", "§cInmovilizado por la Medusa de Senku", 5, 40, 15);
-            victim.sendMessage("§7[Medusa] §fTu cuerpo se ha endurecido en piedra pura. ¡Usa §eFluido Nital§f para liberarte!");
+            victim.sendTitle("§7§lYOU HAVE BEEN PETRIFIED!", "§cImmobilized by Senku's Medusa", 5, 40, 15);
+            victim.sendMessage("§7[Medusa] §fYour body has turned to stone. Use §eNital Fluid§f to break free!");
         }
     }
 
@@ -157,8 +157,8 @@ public class CustomKitItemListener implements Listener {
             loc.getWorld().spawnParticle(Particle.CRIT, loc.clone().add(0, 1.0, 0), 15, 0.3, 0.5, 0.3, 0.1);
         } catch (Exception ignored) {}
 
-        player.sendTitle("§e§l¡DESPETRIFICACIÓN!", "§fCuerpo liberado con Fluido Nital", 0, 30, 10);
-        player.sendMessage("§e[Senku] §f¡La coraza de piedra ha sido quebrada! Movilidad y reflejos restaurados con éxito.");
+        player.sendTitle("§e§lDEPETRIFIED!", "§fBody freed with Nital Fluid", 0, 30, 10);
+        player.sendMessage("§e[Senku] §fThe stone shell is broken! You can move again.");
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -212,8 +212,8 @@ public class CustomKitItemListener implements Listener {
             loc.getWorld().spawnParticle(Particle.HEART, loc.clone().add(0, 1.5, 0), 8, 0.4, 0.4, 0.4, 0.1);
         } catch (Exception ignored) {}
 
-        player.sendTitle("§a§l¡SEMILLA DEL ERMITAÑO!", "§eSalud y energía recuperadas al 100%", 5, 35, 10);
-        player.sendMessage("§a[Karin] §f¡Has consumido una §eSemilla del Ermitaño§f! Tu cuerpo ha sanado instantáneamente de toda fatiga.");
+        player.sendTitle("§a§lSENZU BEAN!", "§eHealth and energy fully restored", 5, 35, 10);
+        player.sendMessage("§a[Karin] §fYou ate a §eSenzu Bean§f! Your body has healed instantly.");
     }
 
     @EventHandler(priority = EventPriority.NORMAL)

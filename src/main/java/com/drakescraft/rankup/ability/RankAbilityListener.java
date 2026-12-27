@@ -73,7 +73,7 @@ public class RankAbilityListener implements Listener {
                         Location loc = player.getLocation();
                         player.getWorld().spawnParticle(Particle.DRAGON_BREATH, loc.add(0, 1.0, 0), 15, 0.3, 0.5, 0.3, 0.02, 1.0F);
                         player.playSound(loc, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.5f);
-                        player.sendActionBar(Component.text("§b⚡ ¡ILUSIÓN KYOKA SUIGETSU! §7Ataque enemigo desviado."));
+                        player.sendActionBar(Component.text("§b⚡ KYOKA SUIGETSU ILLUSION! §7Enemy attack deflected."));
                     } catch (Exception ignored) {}
                     return;
                 }
@@ -273,7 +273,7 @@ public class RankAbilityListener implements Listener {
                             player.getWorld().spawnParticle(Particle.FLAME, player.getLocation().add(0, 1.0, 0), 30, 0.4, 0.5, 0.4, 0.1);
                             player.playSound(player.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.5f, 1.8f);
                         } catch (Exception ignored) {}
-                        player.sendMessage("§c§l¡ZENKAI BOOST ACTIVADO! §eEl poder Saiyajin despierta ante el peligro.");
+                        player.sendMessage("§c§lZENKAI BOOST ACTIVATED! §eSaiyan power awakens in danger.");
                     }
                 }
             }
@@ -312,7 +312,7 @@ public class RankAbilityListener implements Listener {
                 try {
                     Wolf shadowWolf = (Wolf) loc.getWorld().spawnEntity(loc, EntityType.WOLF);
                     shadowWolf.setOwner(killer);
-                    shadowWolf.setCustomName("§8§l[Sombra de " + killer.getName() + "]");
+                    shadowWolf.setCustomName("§8§l[Shadow of " + killer.getName() + "]");
                     shadowWolf.setCustomNameVisible(true);
                     shadowWolf.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 500, 1));
                     shadowWolf.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 500, 1));

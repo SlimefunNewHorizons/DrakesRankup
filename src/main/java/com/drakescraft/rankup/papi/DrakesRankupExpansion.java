@@ -62,7 +62,7 @@ public class DrakesRankupExpansion extends PlaceholderExpansion {
                 return String.valueOf(currentTier);
             case "rank":
             case "display":
-                return currentRank != null ? currentRank.getDisplayName() : "Sin Rango";
+                return currentRank != null ? currentRank.getDisplayName() : "No rank";
             case "division":
                 return currentRank != null ? currentRank.getDivision() : "Ninguna";
             case "next_rank":
@@ -92,9 +92,9 @@ public class DrakesRankupExpansion extends PlaceholderExpansion {
                 if (currentRank.isPermanent()) return "PERMANENTE";
                 long remMs = plugin.getRankManager().getRemainingMaintenanceMs(player.getUniqueId());
                 long days = remMs / 86400000L;
-                if (days >= 3) return "ÓPTIMO";
+                if (days >= 3) return "OPTIMAL";
                 if (days >= 1) return "INESTABLE";
-                return "CRÍTICO";
+                return "CRITICAL";
             }
             case "maintenance_time": {
                 if (currentRank == null || currentRank.getTier() <= 0) return "N/A";

@@ -204,7 +204,7 @@ public class DrakesRankupPlugin extends JavaPlugin {
     public String getWorldBlockedMessage() {
         return ChatColor.translateAlternateColorCodes('&',
                 getConfig().getString("settings.world-filter.blocked-message",
-                        "&c[DrakesCraft] El sistema de rangos y transformaciones es exclusivo de las modalidades custom (Survival SF, OneBlock y SkyBlock). ¡En Survival Clásico no está disponible!"));
+                        "&c[DrakesCraft] Ranks and transformations only work in the custom modes (Survival SF, OneBlock and SkyBlock). They are not available in Classic Survival!"));
     }
 
     private void setupEconomy() {
