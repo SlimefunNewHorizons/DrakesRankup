@@ -105,6 +105,9 @@ jobs-boost:
   money-per-tier: 0.0015
   money-per-rebirth: 0.0
   include-vip: true          # multiplies by DrakesVipApi.getJobsMoneyMultiplier
+  # Jobs points are shared by every mode and the points shop only opens in Survival,
+  # so jobs done in these worlds pay money but no points.
+  no-points-world-prefixes: [clasico, towny, bskyblock_world, oneblock_world, onechunk_world]
   boost-points: false        # true also boosts Jobs points
   cap: 3.0                   # cap of the total multiplier
 

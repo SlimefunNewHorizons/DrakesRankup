@@ -28,6 +28,7 @@ public final class JobsBoostService implements Listener {
     private double cap;
     private boolean includeVip;
     private boolean boostPoints;
+    private java.util.List<String> noPointsWorlds = java.util.List.of();
 
     private Method getPlayer;
     private Method getAmount;
@@ -47,6 +48,7 @@ public final class JobsBoostService implements Listener {
         cap = cfg.getDouble("jobs-boost.cap", 3.0);
         includeVip = cfg.getBoolean("jobs-boost.include-vip", true);
         boostPoints = cfg.getBoolean("jobs-boost.boost-points", false);
+        noPointsWorlds = cfg.getStringList("jobs-boost.no-points-world-prefixes");
     }
 
     /** Registra el listener si Jobs esta presente. */
@@ -94,6 +96,10 @@ public final class JobsBoostService implements Listener {
             if (player == null) {
                 return;
             }
+            // Jobs keeps one points balance for every mode, so only Survival may fill it.
+            if (hasPrefix(player.getWorld().getName(), noPointsWorlds)) {
+                setPoints.invoke(event, 0.0);
+            }
             double multiplier = multiplierFor(player);
             if (multiplier <= 1.0) {
                 return;
@@ -118,9 +124,16 @@ public final class JobsBoostService implements Listener {
         if (!enabled) {
             return 1.0;
         }
-        int tier = plugin.getRankManager().getPlayerTier(player.getUniqueId());
-        int rebirths = plugin.getRankManager().getRebirthCount(player.getUniqueId());
+        // Ranks do not count in Classic, Towny or the lobby; the VIP multiplier still does.
+        boolean ranked = plugin.isWorldAllowed(player.getWorld());
+        int tier = ranked ? plugin.getRankManager().getPlayerTier(player.getUniqueId()) : 0;
+        int rebirths = ranked ? plugin.getRankManager().getRebirthCount(player.getUniqueId()) : 0;
         return JobsBoost.multiplier(tier, rebirths, perTier, perRebirth, vipMultiplier(player), cap);
+    }
+
+    static boolean hasPrefix(String world, java.util.List<String> prefixes) {
+        String name = world.toLowerCase(java.util.Locale.ROOT);
+        return prefixes.stream().anyMatch(p -> !p.isBlank() && name.startsWith(p.toLowerCase(java.util.Locale.ROOT)));
     }
 
     private double vipMultiplier(Player player) {

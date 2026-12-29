@@ -65,7 +65,7 @@ public final class SkillBoostService implements Listener {
 
     /** Porcentaje de bono que corresponde ahora al jugador. */
     public int percentFor(Player player) {
-        if (!enabled) {
+        if (!enabled || !plugin.isWorldAllowed(player.getWorld())) {
             return 0;
         }
         UUID id = player.getUniqueId();
@@ -108,6 +108,11 @@ public final class SkillBoostService implements Listener {
                 refresh(event.getPlayer());
             }
         }, 40L);
+    }
+
+    @EventHandler
+    public void onWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        refresh(event.getPlayer());
     }
 
     @EventHandler
